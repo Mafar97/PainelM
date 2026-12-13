@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atalhos do PainelM</title>
+<link rel="icon" href="/assets/favicon.png">
+<style>
+:root{--bg:#0a0c11;--card:#131722;--card2:#1a1f2d;--line:#232a3b;--tx:#e8ecf3;--mut:#8a94a8;--dim:#5c667a;--cy:#4cc9f0;--pu:#a78bfa;--gr:#4ade80;--rd:#f87171;--am:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.cap:focus{outline:2px solid var(--cy);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121827,var(--bg))}
+header img{width:38px;height:38px}
+header h1{font-size:19px;margin:0} header p{margin:0;color:var(--mut);font-size:13px}
+.beta{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;color:#1a1300;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:5px;padding:1px 5px;vertical-align:2px}
+.st{margin-left:auto;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--rd)} .st.on i{background:var(--gr)}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;padding:18px 20px;height:calc(100% - 67px - 34px)}
+@media (max-width:820px){main{grid-template-columns:1fr;height:auto}}
+.col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto;min-height:0}
+h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+h2 small{color:var(--mut);font-weight:400;font-size:12px}
+.grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:8px 8px 8px 6px;margin-bottom:6px}
+.row.sel{border-color:var(--cy);background:#17263a}
+.row.over{border-color:var(--am)}
+.row .h{cursor:grab;color:var(--dim);padding:0 4px;user-select:none}
+.row .e{font-size:22px;width:30px;text-align:center}
+.row .tx{flex:1;min-width:0;cursor:pointer} .row .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .row .t2{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row button{border:0;background:#0e121b;border-radius:9px;width:34px;height:34px}
+.row button:hover{background:#3a1d1d}
+.vazio{color:var(--mut);font-size:14px;padding:12px;text-align:center}
+.step{font-size:12px;color:var(--mut);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.step:first-of-type{margin-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:12px 8px;text-align:center}
+.tab span{display:block;font-size:26px} .tab b{display:block;font-size:14px} .tab small{color:var(--mut);font-size:12px}
+.tab.on{border-color:var(--cy);background:#17263a}
+.tab:hover{border-color:#3a4766}
+.adv{border:0;background:none;color:var(--cy);font-size:13px;padding:6px 0;margin-top:4px}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:10px 14px}
+.btn:hover{filter:brightness(1.2)}
+.btn.pri{background:#1d3a5c;border-color:#2d5a8c}
+.btn.big{font-size:15px;padding:12px 18px}
+.btn.del{background:#3a1d1d;border-color:#7f2d2d;color:#ffd7d7}
+.inp{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#0e121b}
+.lst{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:11px;margin-top:8px}
+.lst button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px}
+.lst button:hover{background:var(--card2)} .lst button small{color:var(--mut);margin-left:6px}
+.pick{margin-top:8px;color:#bff5d3;font-size:13px;word-break:break-all} .pick:empty{display:none} .pick::before{content:"✓ ";font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 12px}
+.chips button.on{border-color:var(--cy);background:#17263a}
+.cap{border:2px dashed #2d3a57;border-radius:14px;padding:22px;text-align:center;background:#0e121b;cursor:pointer;user-select:none}
+.cap.rec{border-color:var(--rd);background:#1d1214}
+.cap .big{font-size:24px;font-weight:700;letter-spacing:.02em;min-height:34px}
+.cap .hint{color:var(--mut);font-size:13px}
+.kb{display:inline-block;background:#232a3b;border:1px solid #33405e;border-bottom-width:3px;border-radius:8px;padding:2px 9px;margin:2px;font-size:18px}
+.flex{display:flex;gap:8px;align-items:center}
+.icos{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.icos button{border:0;background:var(--card2);border-radius:8px;width:36px;height:36px;font-size:18px}
+.icos button:hover{background:#2a3247}
+details{margin-top:14px;background:var(--card2);border-radius:12px;padding:10px 12px} summary{cursor:pointer;color:var(--mut)}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.err{color:#ffb4b4;min-height:20px;margin-top:8px;font-size:14px}
+.hint{color:var(--mut);font-size:13px}
+.toast{position:fixed;bottom:44px;left:50%;transform:translate(-50%,80px);background:var(--card2);border:1px solid var(--line);padding:9px 16px;border-radius:12px;transition:transform .25s;z-index:9}
+.toast.show{transform:translate(-50%,0)} .toast.err{border-color:var(--rd)}
+.apov{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:8}
+.apov.show{display:grid}
+.apov .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(560px,94vw);max-height:86vh;overflow:auto}
+.apov h3{margin:0 0 4px} .apov p{color:var(--mut);font-size:13px;margin:0 0 12px}
+.apr{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.apr .n{flex:1;min-width:0} .apr b{display:block} .apr small{color:var(--mut)} .apr .on{color:#4ade80}
+.apr .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;font-weight:600}
+.tag.fixo{background:#14532d;color:#86efac} .tag.temp{background:#713f12;color:#fde68a}
+.apov h4{margin:16px 0 8px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.pinrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pinrow input{width:120px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit;font-size:16px;padding:0 10px;letter-spacing:.3em}
+.chk{display:flex;align-items:center;gap:10px;cursor:pointer}
+footer{height:34px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px}
+footer b{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/logo.svg" alt="">
+  <div><h1>Atalhos do PainelM <span class="beta">BETA</span></h1><p>Crie aqui os botões que aparecem no celular.</p></div>
+  <button class="btn" id="ap-abrir" style="margin-left:auto;margin-right:10px">🔒 Aparelhos e PIN</button>
+  <div class="st" id="st" role="status"><i></i><span>conectando…</span></div>
+</header>
+<main>
+  <section class="col" aria-label="Seus botões">
+    <h2>Seus botões <small>arraste ⋮⋮ para mudar a ordem</small></h2>
+    <div id="lista"><div class="vazio">Carregando…</div></div>
+  </section>
+  <section class="col" aria-label="Criar ou editar botão">
+    <h2><span id="titulo">Novo botão</span><button class="btn" id="novo" style="display:none">+ Novo botão</button></h2>
+
+    <div class="step">1 · O que o botão faz?</div>
+    <div class="tabs" role="tablist">
+      <button class="tab" data-modo="programa" role="tab"><span>🎮</span><b>Abrir programa ou jogo</b><small>Steam, Discord, um site…</small></button>
+      <button class="tab" data-modo="pasta" role="tab"><span>📁</span><b>Abrir uma pasta</b><small>Downloads, Documentos…</small></button>
+      <button class="tab" data-modo="teclas" role="tab"><span>⌨️</span><b>Apertar teclas</b><small>Mutar, print, Alt+Tab…</small></button>
+    </div>
+    <button class="adv" id="modo-cmd" data-modo="comando">Avançado: comando do Windows</button>
+
+    <div id="sec-programa" class="sec">
+      <div class="step">2 · Qual programa ou jogo?</div>
+      <div class="flex"><button class="btn pri big" id="proc">📂 Procurar no PC…</button><span class="hint">ou escolha da lista:</span></div>
+      <input class="inp" id="busca" placeholder="Digite para procurar (ex.: steam, discord, spotify)" style="margin-top:8px" autocomplete="off">
+      <div class="lst" id="progs"><div class="vazio">Carregando programas…</div></div>
+      <input class="inp" id="site" placeholder="…ou digite um site (ex.: https://youtube.com)" style="margin-top:8px">
+      <div class="pick" id="pick-prog"></div>
+    </div>
+    <div id="sec-pasta" class="sec">
+      <div class="step">2 · Qual pasta?</div>
+      <div class="chips" id="pastas"></div>
+      <button class="btn" id="procp" style="margin-top:8px">📂 Escolher outra pasta…</button>
+      <div class="pick" id="pick-pasta"></div>
+    </div>
+    <div id="sec-teclas" class="sec">
+      <div class="step">2 · Quais teclas?</div>
+      <div class="cap" id="cap" tabindex="0" role="button" aria-label="Clique e aperte as teclas">
+        <div class="big" id="cap-k">Clique aqui e aperte as teclas</div>
+        <div class="hint" id="cap-h">Aperte a combinação junta (ex.: Ctrl + Shift + M) e solte.</div>
+      </div>
+      <div class="flex" style="margin-top:8px"><button class="btn" id="limpar">Limpar</button><button class="btn" id="gravar-win">Gravar pelo Windows</button>
+        <span class="hint">Use "Gravar pelo Windows" se a combinação fechar ou mudar esta janela.</span></div>
+    </div>
+    <div id="sec-comando" class="sec">
+      <div class="step">2 · Comando do Windows</div>
+      <input class="inp" id="cmd" placeholder="Ex.: ipconfig /flushdns">
+      <label class="hint" style="display:block;margin-top:6px"><input type="checkbox" id="cmdjan"> Mostrar a janela do comando</label>
+    </div>
+
+    <div class="step">3 · Nome e ícone</div>
+    <div class="flex"><input class="inp" id="ico" maxlength="4" style="width:64px;text-align:center;font-size:22px" aria-label="Ícone"><input class="inp" id="nome" maxlength="30" placeholder="Nome do botão"></div>
+    <div class="icos" id="icos"></div>
+
+    <details id="mais"><summary>Opcional: só mostrar o botão quando um programa estiver aberto</summary>
+      <div style="margin-top:10px" class="flex"><select class="inp" id="app"><option value="">Sempre mostrar</option></select><button class="btn" id="recarregar" title="Atualizar a lista">↻</button></div>
+      <input class="inp" id="aba" maxlength="20" placeholder="Nome da aba no celular (ex.: Discord)" style="margin-top:8px">
+      <div class="hint" style="margin-top:6px">O botão ganha uma aba própria no celular, que aparece sozinha quando o programa abre.</div>
+    </details>
+
+    <div class="err" id="err" role="alert"></div>
+    <div class="acts"><button class="btn pri big" id="salvar">💾 Salvar botão</button><button class="btn big" id="testar">▶ Testar</button><button class="btn del" id="excluir" style="display:none">Excluir</button></div>
+  </section>
+</main>
+<footer>PainelM&nbsp;<span class="beta">BETA</span>&nbsp;· criado por&nbsp;<b>Mafar</b></footer>
+<div class="toast" id="toast"></div>
+<div class="apov" id="apov" role="dialog" aria-label="Aparelhos"><div class="box">
+  <h3>Aparelhos e segurança</h3>
+  <p>Só aparece aqui no PC. <b>Fixo</b>: o aparelho entra sozinho sempre. <b>Só desta vez</b>: o acesso acaba em 12 horas ou quando o PainelM desligar. Remover desconecta na hora.</p>
+  <div id="ap-lista"></div>
+  <h4>PIN para ações perigosas</h4>
+  <p style="margin-top:-4px">No celular, desligar/reiniciar o PC, fechar programas, apagar arquivos, ligar o controle do mouse e liberar o macro passam a pedir o PIN. Aqui no PC não pede.</p>
+  <div id="ap-pin"></div>
+  <h4>Avisos</h4>
+  <label class="chk"><input type="checkbox" id="ap-avisar"> Avisar aqui no PC (perto do relógio) quando um aparelho conectar</label>
+  <p style="margin:12px 0 6px">Registro de bordo: mandar os alertas graves (placa travou, temperatura crítica, PC reiniciou sozinho) para um canal do <b>Discord</b>. No Discord: configurações do canal → Integrações → Webhooks → Novo webhook → Copiar URL.</p>
+  <div class="pinrow"><input id="ap-hook" type="url" placeholder="https://discord.com/api/webhooks/…" style="flex:1;min-width:260px;letter-spacing:0;font-size:13px">
+    <button class="btn" id="ap-hook-ok">Salvar</button><button class="btn" id="ap-hook-t">Testar</button></div>
+  <small id="ap-hook-st" style="color:var(--mut)"></small>
+  <h4>Emergência</h4>
+  <div class="apr"><div class="n"><b>Remover todos os aparelhos</b><small>Todos desconectam e precisam do código de novo.</small></div><button class="btn" id="ap-todos">Remover todos</button></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="ap-fechar">Fechar</button></div>
+</div></div>
+<script>
+"use strict";
+const TOKEN = "{{TOKEN}}";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const prettyApp = a => (a || "").replace(/\.exe$/i, "").replace(/^./, c => c.toUpperCase());
+const MODOS = {programa: "🎮", pasta: "📁", teclas: "⌨️", comando: "🧩"};
+const NOMES = {ctrl: "Ctrl", rctrl: "Ctrl direito", shift: "Shift", rshift: "Shift direito", alt: "Alt", ralt: "Alt direito", win: "Win",
+  enter: "Enter", esc: "Esc", tab: "Tab", space: "Espaço", backspace: "⌫", delete: "Del", up: "↑", down: "↓", left: "←", right: "→",
+  pgup: "PgUp", pgdn: "PgDn", printscreen: "PrtSc", volup: "Vol+", voldown: "Vol−", volmute: "Mudo", playpause: "Play/Pause"};
+const ORDEM = ["ctrl", "rctrl", "shift", "rshift", "alt", "ralt", "win"];
+const ICOS = ["⚡", "🎮", "🕹️", "💬", "🎵", "🎧", "🎙️", "🔇", "🌐", "📁", "📸", "🛑", "📺", "💻", "⭐", "🧹", "🔒", "🚀"];
+let ws, AJ = {atalhos: []}, PROGS = [], ED = null, salvando = false;
+
+let toastT;
+function toast(m, err) { const t = $("#toast"); t.textContent = m; t.className = "toast show" + (err ? " err" : ""); clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", 2400); }
+function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } toast("O PainelM não está ligado", true); return false; }
+function status(on, txt) { $("#st").classList.toggle("on", on); $("#st span").textContent = txt; }
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws?k=${encodeURIComponent(TOKEN)}`);
+  ws.onopen = () => { status(true, "ligado"); send({a: "programas"}); send({a: "pastas_rapidas"}); send({a: "processos"}); };
+  ws.onclose = () => { status(false, "PainelM desligado · tentando de novo…"); setTimeout(connect, 2000); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); (H[m.t] || (() => {}))(m); };
+}
+const H = {
+  hello(m) { AJ = m.ajustes || {atalhos: []}; renderLista(); SEGPC = m.seguranca || {}; renderPinPc(); send({a: "aparelhos"}); },
+  aparelhos(m) {
+    const l = m.lista || [], hora = ts => new Date(ts * 1000).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    $("#ap-lista").innerHTML = l.length ? l.map(d => `<div class="apr" data-id="${esc(d.id)}" data-tipo="${d.tipo}"><div class="n">
+      <b>${esc(d.nome)}${d.tipo === "temporario" ? '<span class="tag temp">só desta vez</span>' : '<span class="tag fixo">fixo</span>'}</b>
+      <small>${d.online ? '<span class="on">● conectado agora</span>' : "último uso " + (d.visto ? hora(d.visto) : "—")} · ${esc(d.ip)}${d.tipo === "temporario" && d.expira ? " · acaba " + hora(d.expira) : ""}</small></div>
+      <button class="btn" data-a="tipo">${d.tipo === "temporario" ? "Tornar fixo" : "Só desta vez"}</button>
+      <button class="btn" data-a="nome">Renomear</button><button class="btn" data-a="rm">Remover</button></div>`).join("")
+      : `<div class="vazio">Nenhum aparelho conectado ainda.</div>`;
+  },
+  auth() { status(false, "chave mudou: feche e abra de novo pelo ícone do PainelM"); },
+  ok(m) { toast("✓ " + m.msg); if (salvando) { salvando = false; novo(); } },
+  erro(m) { if (salvando) { salvando = false; $("#err").textContent = m.msg; } else toast("⚠ " + m.msg, true); },
+  programas(m) { PROGS = m.lista || []; mostrarProgs(); },
+  pastas_rapidas(m) { $("#pastas").innerHTML = (m.lista || []).map(p => `<button data-p="${esc(p.valor)}" data-n="${esc(p.nome)}" data-i="${esc(p.icone)}">${esc(p.icone)} ${esc(p.nome)}</button>`).join(""); marcarPasta(); },
+  processos(m) {
+    const atual = $("#app").value;
+    const nomes = [...new Set([...(atual ? [atual] : []), ...(ED && ED.app ? [ED.app] : []), ...(m.lista || [])])];
+    $("#app").innerHTML = `<option value="">Sempre mostrar</option>` + nomes.map(n => `<option value="${esc(n)}">${esc(prettyApp(n))} (${esc(n)})</option>`).join("");
+    $("#app").value = atual || (ED && ED.app) || "";
+  },
+  escolhido(m) {
+    if (!m.valor) return;
+    if (m.tipo === "pasta") { ED.pasta = m.valor; $("#pick-pasta").textContent = m.valor; marcarPasta(); }
+    else { ED.prog = m.valor; $("#site").value = ""; $("#pick-prog").textContent = m.valor; }
+    autoNome(nomeDe(m.valor));
+  },
+  teclas_gravadas(m) { $("#gravar-win").disabled = false; $("#gravar-win").textContent = "Gravar pelo Windows"; if (m.combo) setCombo(m.combo.split("+")); else toast("Não percebi nenhuma tecla", true); },
+};
+
+/* ---- aparelhos e PIN (no PC não precisa de PIN) ---- */
+let SEGPC = {};
+function renderPinPc() {
+  $("#ap-pin").innerHTML = `<div class="pinrow">
+      <span>${SEGPC.pin ? "✓ PIN ligado. Trocar por:" : "Criar PIN:"}</span>
+      <input id="pin-n1" type="password" inputmode="numeric" maxlength="8" placeholder="novo" aria-label="PIN novo">
+      <input id="pin-n2" type="password" inputmode="numeric" maxlength="8" placeholder="repita" aria-label="Repita o PIN">
+      <button class="btn" id="pin-salvar">${SEGPC.pin ? "Trocar" : "Criar"}</button>
+      ${SEGPC.pin ? '<button class="btn" id="pin-rm">Tirar o PIN</button>' : ""}</div>`;
+  $("#ap-avisar").checked = SEGPC.avisar !== false;
+  $("#ap-hook-st").textContent = SEGPC.discord ? "✓ Ligado: " + SEGPC.discord : "Desligado (deixe vazio e salve para desligar).";
+}
+function abrirSeg() { send({a: "aparelhos"}); $("#apov").classList.add("show"); }
+$("#ap-abrir").onclick = abrirSeg;
+if (location.hash === "#seguranca") setTimeout(abrirSeg, 600);
+$("#ap-fechar").onclick = () => $("#apov").classList.remove("show");
+$("#ap-avisar").onchange = e => send({a: "avisar_conexao", ativo: e.target.checked});
+$("#ap-hook-ok").onclick = () => send({a: "bordo_webhook", url: $("#ap-hook").value.trim()});
+$("#ap-hook-t").onclick = () => send({a: "bordo_testar"});
+$("#ap-todos").onclick = () => { if (confirm("Remover TODOS os aparelhos? Eles desconectam e precisam do código de novo.")) send({a: "novo_token"}); };
+$("#apov").onclick = e => {
+  if (e.target.id === "pin-rm") { if (confirm("Tirar o PIN do PainelM?")) send({a: "pin_remover"}); return; }
+  if (e.target.id === "pin-salvar") {
+    const a = $("#pin-n1").value, b = $("#pin-n2").value;
+    if (!/^\d{4,8}$/.test(a)) { toast("O PIN tem de 4 a 8 números", true); return; }
+    if (a !== b) { toast("Os dois PINs não são iguais", true); return; }
+    send({a: "pin_definir", novo: a}); return;
+  }
+  const b = e.target.closest(".apr[data-id] button"); if (!b) return;
+  const row = b.closest(".apr"), id = row.dataset.id, nome = row.querySelector("b").firstChild.textContent;
+  if (b.dataset.a === "nome") { const n = prompt("Nome do aparelho:", nome); if (n && n.trim()) send({a: "aparelho_nome", id, nome: n.trim()}); }
+  else if (b.dataset.a === "tipo") send({a: "aparelho_tipo", id, tipo: row.dataset.tipo === "temporario" ? "sempre" : "temporario"});
+  else if (confirm(`Remover ${nome}? Ele desconecta na hora.`)) send({a: "aparelho_remover", id});
+};
+
+/* ---- lista com arrastar ---- */
+function desc(a) {
+  if (a.tipo === "teclas") return "Teclas: " + a.valor.split("+").map(k => NOMES[k] || k.toUpperCase()).join(" + ");
+  if (a.tipo === "comando") return "Comando do Windows";
+  return "Abre: " + (a.valor.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || a.valor);
+}
+function abaDe(a) { return a.aba || (a.app ? prettyApp(Array.isArray(a.app) ? a.app[0] : a.app) : ""); }
+function renderLista() {
+  const l = AJ.atalhos || [];
+  if (!l.length) { $("#lista").innerHTML = `<div class="vazio">Nenhum botão ainda. Crie o primeiro ao lado →</div>`; return; }
+  const grupos = [];
+  l.forEach((a, i) => { const g = abaDe(a); let G = grupos.find(x => x.g === g); if (!G) grupos.push(G = {g, itens: []}); G.itens.push([a, i]); });
+  grupos.sort((x, y) => (x.g ? 1 : 0) - (y.g ? 1 : 0));
+  $("#lista").innerHTML = grupos.map(G => `<div class="grp">${G.g ? "Aba " + esc(G.g) + " · só com o programa aberto" : "Sempre visíveis"}</div>` +
+    G.itens.map(([a, i]) => `<div class="row ${ED && ED.i === i ? "sel" : ""}" draggable="true" data-i="${i}">
+      <span class="h" aria-hidden="true">⋮⋮</span><span class="e">${esc(a.icone || "⚡")}</span>
+      <div class="tx" data-ed="${i}"><div class="t1">${esc(a.nome)}</div><div class="t2">${esc(desc(a))}</div></div>
+      <button data-tst="${i}" title="Testar" aria-label="Testar ${esc(a.nome)}">▶</button><button data-del="${i}" title="Excluir" aria-label="Excluir ${esc(a.nome)}">🗑</button></div>`).join("")).join("");
+}
+let arrastando = null;
+$("#lista").addEventListener("dragstart", e => { const r = e.target.closest(".row"); if (r) { arrastando = +r.dataset.i; e.dataTransfer.effectAllowed = "move"; } });
+$("#lista").addEventListener("dragover", e => { const r = e.target.closest(".row"); if (r) { e.preventDefault(); $$(".row.over").forEach(x => x.classList.remove("over")); r.classList.add("over"); } });
+$("#lista").addEventListener("drop", e => {
+  e.preventDefault(); const r = e.target.closest(".row"); $$(".row.over").forEach(x => x.classList.remove("over"));
+  if (!r || arrastando === null) return;
+  const para = +r.dataset.i; if (para === arrastando) return;
+  const l = [...AJ.atalhos]; const [it] = l.splice(arrastando, 1); l.splice(para, 0, it);
+  arrastando = null; send({a: "cfg_set", dados: {atalhos: l}, msg: "Ordem salva"});
+});
+$("#lista").onclick = async e => {
+  const ed = e.target.closest("[data-ed]"), del = e.target.closest("[data-del]"), tst = e.target.closest("[data-tst]");
+  if (ed) editar(+ed.dataset.ed);
+  if (tst) send({a: "testar_atalho", atalho: AJ.atalhos[+tst.dataset.tst]});
+  if (del) {
+    const a = AJ.atalhos[+del.dataset.del];
+    if (!confirm(`Excluir o botão "${a.nome}"?`)) return;
+    const l = [...AJ.atalhos]; l.splice(+del.dataset.del, 1);
+    if (ED && ED.i === +del.dataset.del) novo();
+    send({a: "cfg_set", dados: {atalhos: l}, msg: "Botão excluído"});
+  }
+};
+
+/* ---- editor ---- */
+const ehPasta = v => /[\\/]$/.test(v) || (!/^[a-z]+:\/\//i.test(v) && !/:$/.test(v) && !/\.[a-z0-9]{1,5}$/i.test(v.split(/[\\/]/).pop() || ""));
+const nomeDe = v => (v.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || v).replace(/\.(lnk|url|exe|bat|cmd)$/i, "").slice(0, 30);
+function autoNome(n) { if (ED.nomeAuto || !$("#nome").value.trim()) { $("#nome").value = n; ED.nomeAuto = true; } }
+function modo(m) {
+  ED.modo = m;
+  $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.modo === m));
+  $$(".sec").forEach(s => s.style.display = s.id === "sec-" + m ? "" : "none");
+  if (!$("#ico").value || Object.values(MODOS).includes($("#ico").value)) $("#ico").value = MODOS[m];
+  if (m === "teclas") setTimeout(() => $("#cap").focus(), 30);
+  if (m === "programa") setTimeout(() => $("#busca").focus(), 30);
+}
+function novo() { carregar(-1, {nome: "", icone: "", tipo: "abrir", valor: ""}); modo("programa"); }
+function editar(i) { const a = AJ.atalhos[i]; carregar(i, a); modo(a.tipo === "teclas" ? "teclas" : a.tipo === "comando" ? "comando" : ehPasta(a.valor) ? "pasta" : "programa"); }
+function carregar(i, a) {
+  ED = {i, orig: a, prog: "", pasta: "", combo: [], nomeAuto: i < 0, app: a.app ? (Array.isArray(a.app) ? a.app[0] : a.app) : ""};
+  $("#titulo").textContent = i < 0 ? "Novo botão" : `Editando: ${a.nome}`;
+  $("#novo").style.display = i < 0 ? "none" : "";
+  $("#excluir").style.display = i < 0 ? "none" : "";
+  $("#nome").value = a.nome || ""; $("#ico").value = a.icone || "";
+  $("#site").value = a.tipo === "abrir" && /^[a-z]+:\/\//i.test(a.valor) ? a.valor : "";
+  ED.prog = a.tipo === "abrir" && !/^[a-z]+:\/\//i.test(a.valor) && !ehPasta(a.valor) ? a.valor : "";
+  ED.pasta = a.tipo === "abrir" && ehPasta(a.valor) ? a.valor : "";
+  $("#pick-prog").textContent = ED.prog; $("#pick-pasta").textContent = ED.pasta; marcarPasta();
+  $("#cmd").value = a.tipo === "comando" ? a.valor : ""; $("#cmdjan").checked = !!a.mostrar_janela;
+  setCombo(a.tipo === "teclas" ? a.valor.split("+") : []);
+  $("#mais").open = !!ED.app; $("#aba").value = a.aba || "";
+  if (ED.app && ![...$("#app").options].some(o => o.value === ED.app)) $("#app").insertAdjacentHTML("beforeend", `<option value="${esc(ED.app)}">${esc(prettyApp(ED.app))} (${esc(ED.app)})</option>`);
+  $("#app").value = ED.app;
+  $("#err").textContent = "";
+  renderLista();
+}
+$$(".tab, #modo-cmd").forEach(t => t.onclick = () => modo(t.dataset.modo));
+$("#novo").onclick = novo;
+$("#nome").addEventListener("input", () => ED.nomeAuto = false);
+$("#icos").innerHTML = ICOS.map(c => `<button data-c="${c}" aria-label="Ícone ${c}">${c}</button>`).join("");
+$("#icos").onclick = e => { const b = e.target.closest("[data-c]"); if (b) $("#ico").value = b.dataset.c; };
+function mostrarProgs() {
+  const q = $("#busca").value.trim().toLowerCase();
+  const l = PROGS.filter(p => !q || p.nome.toLowerCase().includes(q) || (p.grupo || "").toLowerCase().includes(q)).slice(0, 150);
+  $("#progs").innerHTML = l.length ? l.map(p => `<button data-v="${esc(p.valor)}" data-n="${esc(p.nome)}">${esc(p.nome)}${p.grupo ? `<small>${esc(p.grupo)}</small>` : ""}</button>`).join("") : `<div class="vazio">Nada encontrado. Use "Procurar no PC…".</div>`;
+}
+$("#busca").oninput = mostrarProgs;
+$("#progs").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; ED.prog = b.dataset.v; $("#site").value = ""; $("#pick-prog").textContent = b.dataset.n; autoNome(b.dataset.n.slice(0, 30)); };
+$("#site").oninput = () => { if ($("#site").value.trim()) { ED.prog = ""; $("#pick-prog").textContent = ""; } };
+$("#proc").onclick = () => send({a: "escolher_arquivo"});
+$("#procp").onclick = () => send({a: "escolher_pasta"});
+function marcarPasta() { $$("#pastas button").forEach(b => b.classList.toggle("on", !!ED && b.dataset.p === ED.pasta)); }
+$("#pastas").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; ED.pasta = b.dataset.p; $("#pick-pasta").textContent = b.dataset.p; marcarPasta(); autoNome(b.dataset.n); if (!$("#ico").value || $("#ico").value === "📁") $("#ico").value = b.dataset.i; };
+$("#recarregar").onclick = () => send({a: "processos"});
+
+/* ---- gravar teclas apertando no teclado ---- */
+const CODE = {ControlLeft: "ctrl", ControlRight: "rctrl", ShiftLeft: "shift", ShiftRight: "rshift", AltLeft: "alt", AltRight: "ralt", MetaLeft: "win", MetaRight: "win",
+  Enter: "enter", NumpadEnter: "enter", Escape: "esc", Tab: "tab", Space: "space", Backspace: "backspace", Delete: "delete", Insert: "insert",
+  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Home: "home", End: "end", PageUp: "pgup", PageDown: "pgdn",
+  PrintScreen: "printscreen", CapsLock: "capslock", MediaPlayPause: "playpause", MediaTrackNext: "nexttrack", MediaTrackPrevious: "prevtrack",
+  MediaStop: "stop", AudioVolumeUp: "volup", AudioVolumeDown: "voldown", AudioVolumeMute: "volmute"};
+function nomeCode(c) {
+  if (CODE[c]) return CODE[c];
+  let m;
+  if ((m = c.match(/^Key([A-Z])$/))) return m[1].toLowerCase();
+  if ((m = c.match(/^(?:Digit|Numpad)([0-9])$/))) return m[1];
+  if ((m = c.match(/^F([0-9]{1,2})$/))) return "f" + m[1];
+  return null;
+}
+function setCombo(teclas) {
+  const t = [...new Set(teclas.filter(Boolean))];
+  ED.combo = [...ORDEM.filter(k => t.includes(k)), ...t.filter(k => !ORDEM.includes(k)).slice(0, 2)];
+  $("#cap-k").innerHTML = ED.combo.length ? ED.combo.map(k => `<span class="kb">${esc(NOMES[k] || k.toUpperCase())}</span>`).join(" + ") : "Clique aqui e aperte as teclas";
+  if (ED.combo.length && !$("#nome").value.trim()) autoNome(ED.combo.map(k => NOMES[k] || k.toUpperCase()).join("+").slice(0, 30));
+}
+let apertadas = new Set(), maior = [];
+const cap = $("#cap");
+cap.addEventListener("focus", () => { cap.classList.add("rec"); $("#cap-h").textContent = "Gravando… aperte a combinação e solte."; });
+cap.addEventListener("blur", () => { cap.classList.remove("rec"); $("#cap-h").textContent = "Aperte a combinação junta (ex.: Ctrl + Shift + M) e solte."; apertadas.clear(); });
+cap.addEventListener("keydown", e => {
+  e.preventDefault(); e.stopPropagation();
+  const n = nomeCode(e.code); if (!n) { $("#cap-h").textContent = `A tecla "${e.key}" não é suportada. Tente outra.`; return; }
+  if (!apertadas.size) maior = [];
+  apertadas.add(n); if (apertadas.size >= maior.length) maior = [...apertadas];
+  setCombo(maior);
+});
+cap.addEventListener("keyup", e => {
+  e.preventDefault();
+  const n = nomeCode(e.code);
+  if (n === "printscreen" && !apertadas.size) setCombo(["printscreen"]);
+  apertadas.delete(n);
+  if (!apertadas.size && maior.length) $("#cap-h").textContent = "✓ Gravado! Para gravar outra, é só apertar de novo.";
+});
+$("#limpar").onclick = () => { setCombo([]); maior = []; cap.focus(); };
+$("#gravar-win").onclick = () => { if (send({a: "gravar_teclas"})) { $("#gravar-win").disabled = true; $("#gravar-win").textContent = "Aperte agora… (10 s)"; cap.blur(); } };
+
+/* ---- salvar / testar ---- */
+function montar() {
+  const a = {...ED.orig, nome: $("#nome").value.trim(), icone: $("#ico").value.trim() || MODOS[ED.modo]};
+  if (ED.modo === "teclas") { a.tipo = "teclas"; a.valor = ED.combo.join("+"); }
+  else if (ED.modo === "comando") { a.tipo = "comando"; a.valor = $("#cmd").value.trim(); if ($("#cmdjan").checked) a.mostrar_janela = true; else delete a.mostrar_janela; }
+  else { a.tipo = "abrir"; a.valor = ED.modo === "pasta" ? ED.pasta : ($("#site").value.trim() || ED.prog); }
+  if (a.valor !== ED.orig.valor || a.tipo !== ED.orig.tipo) delete a.args;
+  const app = $("#app").value;
+  if (app) { a.app = Array.isArray(ED.orig.app) && ED.orig.app.includes(app) ? ED.orig.app : app; a.aba = $("#aba").value.trim() || prettyApp(app); }
+  else { delete a.app; delete a.aba; }
+  if (!a.valor) return [null, {programa: "Escolha um programa (Procurar no PC ou na lista) ou digite um site.", pasta: "Escolha uma pasta.", teclas: "Clique na caixa e aperte as teclas.", comando: "Digite o comando."}[ED.modo]];
+  if (!a.nome) a.nome = ED.modo === "teclas" ? ED.combo.map(k => NOMES[k] || k.toUpperCase()).join("+").slice(0, 30) : nomeDe(a.valor);
+  return [a, ""];
+}
+$("#salvar").onclick = () => {
+  const [a, err] = montar(); $("#err").textContent = err; if (!a) return;
+  const l = [...(AJ.atalhos || [])]; ED.i >= 0 ? (l[ED.i] = a) : l.push(a);
+  salvando = true; send({a: "cfg_set", dados: {atalhos: l}, msg: ED.i >= 0 ? `"${a.nome}" atualizado` : `"${a.nome}" criado: já está no celular`});
+};
+$("#testar").onclick = () => { const [a, err] = montar(); $("#err").textContent = err; if (a) send({a: "testar_atalho", atalho: a}); };
+$("#excluir").onclick = () => { if (ED.i < 0 || !confirm(`Excluir o botão "${ED.orig.nome}"?`)) return; const l = [...AJ.atalhos]; l.splice(ED.i, 1); send({a: "cfg_set", dados: {atalhos: l}, msg: "Botão excluído"}); novo(); };
+
+novo();
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# coisas do seu PC que não vão para o GitHub
+app/config.json
+app/config.json.bak
+app/*.log
+app/bordo_atual.json*
+app/.venv/
+app/tools/*.exe
+__pycache__/
+*.pyc
+Registros de bordo/
+Recebidos do celular/
+Para o celular/
+saida/

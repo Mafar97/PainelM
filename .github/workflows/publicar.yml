@@ -1,0 +1,34 @@
+name: Publicar versão
+# Quando a VERSAO em app/agent.py muda na main: roda os testes, monta o PainelM.zip e cria a versão (Release).
+on:
+  push:
+    branches: [main]
+    paths: ['app/agent.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes
+        run: |
+          pip install -q -r app/requirements.txt
+          HOME=$(mktemp -d) python -I dev/test_agent.py
+      - name: Montar o PainelM.zip e criar a versão
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          V=$(grep -m1 '^VERSAO = ' app/agent.py | sed -E 's/^VERSAO = "([^"]+)".*/\1/')
+          TAG="v$(echo "$V" | tr ' ' '-')"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "A versão $TAG já existe; nada a fazer."; exit 0; fi
+          mkdir -p saida/PainelM
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'dev' --exclude 'README.md' --exclude '.gitignore' --exclude 'saida' ./ saida/PainelM/
+          (cd saida && zip -qr PainelM.zip PainelM)
+          git log -1 --pretty=%B > notas.md
+          gh release create "$TAG" saida/PainelM.zip --title "PainelM $V" --notes-file notas.md

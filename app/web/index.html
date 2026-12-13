@@ -1,0 +1,2226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0c11">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PainelM</title>
+<style>
+:root{
+  --bg:#0a0c11; --card:#131722; --card2:#1a1f2d; --line:#232a3b; --tx:#e8ecf3; --mut:#8a94a8; --dim:#5c667a;
+  --cy:#4cc9f0; --gr:#4ade80; --am:#fbbf24; --rd:#f87171; --pu:#a78bfa; --pk:#f472b6;
+  --r:16px; --gap:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+b,strong{font-weight:650}
+.num{font-variant-numeric:tabular-nums}
+
+/* páginas */
+.pager{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
+.page[hidden]{display:none}
+.page{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;padding:var(--gap) var(--gap) 68px;
+  display:grid;gap:var(--gap);align-content:start;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0;position:relative}
+.card h3{white-space:nowrap;margin:0 0 8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.card h3 span{color:var(--dim);text-transform:none;letter-spacing:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.span2{grid-column:span 2} .span3{grid-column:span 3} .full{grid-column:1/-1}
+@media (max-width:560px){.span2,.span3{grid-column:auto}}
+
+/* navegação */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:2px;background:#0d1119f2;border-top:1px solid var(--line);backdrop-filter:blur(10px);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;min-width:0;border:0;background:none;color:var(--mut);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border-radius:10px;min-height:48px}
+.tabbar button i{font-style:normal;font-size:19px;line-height:1}
+.tabbar button .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tabbar button.on{color:var(--tx);background:var(--card2)}
+.conn{position:fixed;top:8px;left:50%;transform:translate(-50%,-80px);z-index:15;background:#3a1d1d;border:1px solid #7f2d2d;color:#ffd7d7;font-size:12px;padding:6px 14px;border-radius:999px;transition:transform .25s;white-space:nowrap}
+.conn.show{transform:translate(-50%,0)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brand{position:absolute;top:10px;right:12px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:600}
+.brand img{width:20px;height:20px}
+.beta{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:#1a1300;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:5px;padding:1px 5px}
+.tb-brand{display:none;align-items:center;gap:6px;padding:0 10px 0 6px;font-size:12px;font-weight:650;color:var(--mut);flex:none}
+.tb-brand img{width:22px;height:22px}
+.credit{grid-column:1/-1;text-align:center;font-size:11px;color:var(--dim);padding:4px 0 2px}
+.credit b{color:var(--mut);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--cy);outline-offset:2px}
+@media (hover:hover){button:hover,label.btn:hover{filter:brightness(1.2)} .tile:hover{border-color:#3a4766}}
+
+/* relógio e clima */
+.clock{display:flex;flex-direction:column;justify-content:space-between}
+.time{font-size:clamp(44px,min(11vw,20vh),84px);white-space:nowrap;font-weight:250;line-height:.95;letter-spacing:-.02em}
+.time small{font-size:.32em;color:var(--mut);margin-left:4px;font-weight:400}
+.date{color:var(--mut);font-size:14px;margin-top:4px;text-transform:capitalize}
+.wx{display:flex;align-items:center;gap:10px;margin-top:10px}
+.wx .ic{font-size:36px;line-height:1}
+.wx .tp{font-size:28px;font-weight:300;white-space:nowrap}
+.wx .ds{font-size:12px;color:var(--mut);line-height:1.35}
+.hours{display:flex;gap:6px;margin-top:8px}
+.hours div{flex:1;background:var(--card2);border-radius:10px;padding:5px 0;text-align:center;font-size:11px;color:var(--mut)}
+.hours div b{display:block;color:var(--tx);font-size:13px;font-weight:500}
+
+/* medidores */
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gauge{position:relative;aspect-ratio:1;max-width:120px;width:100%;justify-self:center}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:9;stroke-linecap:round}
+.gauge .bg{stroke:var(--card2)}
+.gauge .fg{stroke:var(--cy);stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .6s,stroke .6s}
+.gv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.gv b{font-size:clamp(15px,4vw,22px);font-weight:600}
+.gv small{font-size:11px;color:var(--mut);letter-spacing:.06em}
+.gv i{font-style:normal;font-size:11px;color:var(--am);min-height:12px}
+
+/* barras e linhas */
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;padding:3px 0}
+.row .k{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row b{white-space:nowrap;flex:none}
+.bar{height:6px;background:var(--card2);border-radius:6px;overflow:hidden;margin:3px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--cy);border-radius:6px;transition:width .6s,background .6s}
+.big{font-size:24px;font-weight:300}
+.big small{font-size:12px;color:var(--mut);margin-left:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+canvas.spark{width:100%;height:46px;display:block;margin-top:6px}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:4px;align-items:end;height:60px;margin-top:4px}
+.cores i{display:block;background:var(--cy);border-radius:3px 3px 1px 1px;min-height:2px;transition:height .5s,background .5s}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mut);margin:2px 4px 2px 0}
+.hint{font-size:12px;color:var(--dim);line-height:1.45}
+.proc .row{border-bottom:1px solid var(--line)} .proc .row:last-child{border:0}
+
+/* mídia */
+.np{display:flex;gap:12px;align-items:center}
+.art{width:72px;height:72px;border-radius:12px;background:var(--card2) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:28px;color:var(--dim)}
+.np .tt{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .ar{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .meta{min-width:0;flex:1}
+.ctrls{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.ctrls button{border:0;background:var(--card2);color:var(--tx);width:46px;height:46px;border-radius:50%;font-size:18px}
+.ctrls button.pp{background:var(--tx);color:var(--bg);width:54px;height:54px;font-size:20px}
+.ctrls button:active{transform:scale(.92)}
+.prog{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--mut);margin-top:8px}
+.prog .bar{flex:1;margin:0}
+.media-big .art{width:min(42vh,180px);height:min(42vh,180px);font-size:56px}
+.media-big .np{flex-direction:column;text-align:center}
+.media-big .np .meta{width:100%}
+.media-big .tt{font-size:18px}
+
+.ctrls button.sw{display:none;font-size:16px;color:var(--cy)}
+.ctrls button.sw.show{display:block}
+.srcs{margin-top:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.srcs .src{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:7px 8px 7px 10px}
+.srcs .src.on{border-color:var(--cy);background:#17263a}
+.srcs .src .ap{font-size:11px;color:var(--cy);letter-spacing:.06em;text-transform:uppercase}
+.srcs .src .tx{flex:1;min-width:0}
+.srcs .src .t1{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srcs .src .t2{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srcs .src button{border:0;width:42px;height:42px;border-radius:50%;background:#0e121b;color:var(--tx);font-size:14px;flex:none}
+.srcs .lbl{font-size:11px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+/* mesa de som */
+.mixer{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.ch{flex:0 0 74px;background:var(--card2);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ch.idle{opacity:.6}
+.ch .nm{font-size:11px;color:var(--mut);width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#0a0c11}
+.fader{position:relative;width:38px;height:clamp(110px,38vh,220px);background:#0e121b;border-radius:12px;overflow:hidden;touch-action:none;cursor:ns-resize}
+.fader .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--cy),var(--pu));border-radius:0 0 12px 12px}
+.fader .val{position:absolute;left:0;right:0;top:6px;text-align:center;font-size:12px;font-weight:600;mix-blend-mode:difference;color:#fff;pointer-events:none}
+.ch.mut .fill{background:#3a4152}
+.mute{border:0;width:44px;height:38px;border-radius:10px;background:#0e121b;color:var(--mut);font-size:15px}
+.ch.mut .mute{background:var(--rd);color:#fff}
+.ch.master{background:#1c2236;border:1px solid #2d3652}
+
+/* dispositivos */
+.devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.dl{font-size:12px;color:var(--mut);margin-bottom:6px}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.rotas{display:flex;flex-direction:column;gap:8px}
+.rtp{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.rtp .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;grid-row:span 2}
+.rtp .nm{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtp .sels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rtp label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);min-width:0}
+.rtp select{flex:1;min-width:0;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:12px;padding:0 6px}
+.rtp select.esc{border-color:var(--cy);color:var(--cy)}
+.dev{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;text-align:left;display:flex;align-items:center;gap:8px}
+.dev .ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--dim);flex:none}
+.dev.on{border-color:var(--cy);background:#17263a}
+.dev.on .ck{border-color:var(--cy);background:radial-gradient(var(--cy) 45%,transparent 50%)}
+.dev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev:active{transform:scale(.98)}
+/* atalhos e energia */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tile{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:14px;aspect-ratio:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:12px;padding:6px;text-align:center;transition:transform .1s,background .2s}
+.tile .e{font-size:28px;line-height:1}
+.tile:active{transform:scale(.94)}
+.tile.flash{background:#24406a;border-color:var(--cy)}
+.power{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.power button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:14px;padding:12px 6px;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.power button .e{font-size:22px}
+.power button.danger{border-color:#5b2a2a}
+.power button:active{transform:scale(.95)}
+
+/* volume rápido */
+.qv-top{display:flex;align-items:center;gap:12px}
+.qv-top .big{flex:1}
+.qv-mute{border:0;width:46px;height:46px;border-radius:14px;background:var(--card2);color:var(--tx);font-size:20px}
+.vol.mut .qv-mute{background:var(--rd)}
+.qv-btns{display:flex;gap:6px}
+.qv-btns button{border:0;width:42px;height:42px;border-radius:12px;background:var(--card2);color:var(--tx);font-size:20px}
+.qv-btns button:active,.qv-mute:active{transform:scale(.92)}
+#qv-mic.off{background:var(--rd)}
+.hslider{position:relative;height:34px;margin-top:12px;background:#0e121b;border-radius:12px;overflow:hidden;touch-action:none;cursor:ew-resize}
+.hslider .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(to right,var(--cy),var(--pu))}
+.hslider .knob{position:absolute;top:5px;bottom:5px;width:6px;border-radius:3px;background:#fff;margin-left:-9px;opacity:.85}
+.vol.mut .hslider .fill{background:#3a4152}
+/* claude */
+.cl .big{font-size:26px}
+.reset{font-size:12px;color:var(--mut)}
+
+/* celular deitado: o painel inicial cabe numa tela só */
+@media (orientation:landscape) and (max-height:540px){
+  .page{padding-bottom:52px}
+  .tabbar button{flex-direction:row;gap:6px;min-height:38px;font-size:12px}
+  .tabbar button i{font-size:15px}
+  .clock .brand{display:none}
+  .tb-brand{display:flex!important}
+  .p1{grid-template-columns:repeat(4,1fr)}
+  .p1 .card{padding:10px 12px}
+  .p1 .net,.p1 .vol{grid-column:span 2}
+  .gauge{max-width:86px}
+  .p1 .spark{height:34px}
+  .p1 .art{width:54px;height:54px}
+  .p1 .ctrls{margin-top:6px} .p1 .ctrls button{width:40px;height:40px} .p1 .ctrls button.pp{width:46px;height:46px}
+  .hours{display:none}
+  .p1 .time{font-size:min(54px,6.4vw)}
+  .p1 .date{font-size:12px}
+  .p1 .wx .ic{font-size:28px} .p1 .wx .tp{font-size:22px} .p1 .wx .ds{font-size:11px}
+  .p1 .big{font-size:21px} .p1 .cl .big{font-size:21px}
+  .p1 .row{padding:1px 0;font-size:12px}
+  .p1 .cl .cache{display:none}
+  .wx{margin-top:6px}
+  .p1 .np{flex-direction:column;align-items:flex-start;gap:6px}
+  .p1 .np .meta{width:100%}
+}
+/* alerta */
+.gauge.alert .fg{stroke:var(--rd)!important}
+.gauge.alert .gv b,.gauge.alert .gv small{color:var(--rd)}
+.gauge.alert{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 8px #f8717188)}}
+.fpsbadge{color:var(--gr);font-weight:700;letter-spacing:0}
+/* segmentado */
+.seg{display:inline-flex;background:var(--card2);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:12px;padding:7px 14px;border-radius:6px;min-height:32px}
+.seg button.on{background:#2a3247;color:var(--tx)}
+.proc .row{cursor:pointer} .proc .row.prot .k{opacity:.55}
+/* abas de atalhos */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.subtabs:empty{display:none}
+.subtabs button{border:1px solid var(--line);background:var(--card2);color:var(--mut);font:inherit;font-size:13px;padding:9px 16px;border-radius:999px;min-height:38px}
+.subtabs button.on{border-color:var(--cy);color:var(--tx);background:#17263a}
+.subtabs button.new{animation:pulse 1s ease-in-out 3}
+.subtabs button .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);margin-right:6px;vertical-align:1px}
+/* controle */
+.ctl-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{border:0;width:58px;height:32px;border-radius:999px;background:#2a3142;position:relative;flex:none;transition:background .2s}
+.switch i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#cfd6e4;transition:left .2s}
+.switch.on{background:var(--gr)} .switch.on i{left:30px;background:#fff}
+.pad{position:relative;height:clamp(170px,46vh,320px);background:repeating-linear-gradient(45deg,#121827,#121827 12px,#131a2a 12px,#131a2a 24px);border:1px solid var(--line);border-radius:14px;touch-action:none}
+.pad.off{opacity:.45}
+.padhint{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px;pointer-events:none;text-align:center;padding:10px}
+.mbtns{display:grid;grid-template-columns:2fr 1fr 2fr;gap:8px;margin-top:8px}
+.mbtns button,.keys button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:12px 4px;font:inherit;font-size:13px;touch-action:none}
+.mbtns button.down,.keys button:active{background:#24406a;border-color:var(--cy)}
+.sens{display:flex;align-items:center;gap:10px;margin-top:8px} .sens input{flex:1;accent-color:var(--cy)}
+.kb{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0e121b;color:var(--tx);margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.keys button{padding:10px 2px;font-size:12px}
+.pc.off .kbcard,.pc.off .padcard{pointer-events:none}
+.pc.off .kbcard{opacity:.45}
+/* enviar */
+.clip{width:100%;min-height:110px;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0e121b;color:var(--tx);resize:vertical;user-select:text;-webkit-user-select:text}
+.btnrow{display:flex;gap:8px;margin:8px 0}
+.btn{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:12px 8px;font:inherit;font-size:13px;text-align:center;display:block}
+.btn.pri{background:#1d3a5c;border-color:#2d5a8c}
+.btn:active{transform:scale(.97)}
+.filebtn{margin-bottom:8px}
+.uplist{display:flex;flex-direction:column;gap:6px}
+.up{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:12px}
+.up .row{padding:0} .up .bar{margin:5px 0 0}
+.up.done .bar i{background:var(--gr)} .up.fail{border:1px solid var(--rd)}
+@media (max-width:420px){.tabbar button{font-size:10.5px}.tabbar button i{font-size:18px}}
+/* do PC para o celular */
+.pclist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pci{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:6px}
+.pci .th{width:52px;height:52px;border-radius:10px;background:#0e121b;display:grid;place-items:center;font-size:24px;flex:none;overflow:hidden;text-decoration:none}
+.pci .th img{width:100%;height:100%;object-fit:cover}
+.pci .tx{flex:1;min-width:0} .pci .t1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pci .t2{font-size:11px;color:var(--mut)}
+.pci .dl{flex:none;border:1px solid #2d5a8c;background:#1d3a5c;color:var(--tx);border-radius:10px;padding:0 12px;height:42px;display:grid;place-items:center;font-size:13px;text-decoration:none}
+.pci .rm{flex:none;border:0;background:#0e121b;color:var(--tx);width:42px;height:42px;border-radius:10px;font-size:15px}
+.pclist .vazio{background:var(--card2);border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:13px}
+/* proteção da tela */
+#pager,.tabbar{transition:transform 2.5s ease}
+.mon{position:fixed;inset:0;z-index:25;background:#000;display:none;user-select:none;-webkit-user-select:none}
+.mon.show{display:block}
+.mon .mg{position:absolute;inset:0;display:grid;gap:8px;padding:10px;grid-auto-rows:1fr;transition:transform 3s}
+.mon .mt{border-radius:18px;background:#0b0e14;border:1px solid #161b26;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;padding:4px}
+.mon .ml{font-size:calc(var(--fs) * .22);color:#6b7487;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.mon .mv{font-size:var(--fs);font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;color:#e8ecf3;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mon .mv small{font-size:.38em;color:#6b7487;margin-left:.08em}
+.mon .ms{font-size:calc(var(--fs) * .2);color:#5c667a;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mon .mv.txt{font-size:calc(var(--fs) * .38);font-weight:500;white-space:normal;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mon .mbar{position:absolute;top:8px;right:8px;display:flex;gap:8px;transition:opacity .4s;z-index:2}
+.mon.calmo .mbar,.mon.editando .mbar{opacity:0;pointer-events:none}
+.mon .mbar button{width:46px;height:46px;border-radius:14px;border:1px solid #2a3142;background:#131722e6;color:#e8ecf3;font-size:20px}
+.mon .med{position:absolute;inset:0;background:#000e;z-index:3;display:none;overflow:auto;padding:16px 16px 40px}
+.mon .med.show{display:block}
+.mon .med .box{max-width:520px;margin:0 auto}
+.mon .med h3{margin:4px 0 4px;font-size:18px} .mon .med p{color:var(--mut);font-size:13px;margin:0 0 12px}
+.mon .mi{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.mon .mi .n{flex:1;font-size:14px} .mon .mi .n small{display:block;color:var(--mut);font-size:11px}
+.mon .mi button.o{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+.mon .mi button.o:disabled{opacity:.3}
+.mon .mi.off .n{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:12px;display:flex;align-items:center;gap:4px}
+.chips span.aberto{border-color:var(--gr);color:var(--gr)}
+.chips button{border:0;background:none;color:var(--mut);font-size:14px;width:24px;height:24px}
+.bdl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bdi{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;width:100%;color:var(--tx);font:inherit;text-align:left}
+.bdi .w{font-size:20px} .bdi .n{flex:1;min-width:0} .bdi b{display:block;font-size:13px} .bdi small{color:var(--mut);font-size:11px}
+.bdv{position:fixed;inset:0;background:#000d;z-index:29;display:none;overflow:auto;padding:14px}
+.bdv.show{display:block}
+.bdv .box{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.bdv h3{margin:0 0 2px;font-size:16px} .bdv .sub{color:var(--mut);font-size:12px;margin-bottom:10px}
+.bdv svg{width:100%;height:auto;display:block;background:var(--card2);border-radius:12px;margin:4px 0 2px}
+.bdv .lg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin:4px 0 12px}
+.bdv .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.bdv .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:10px}
+.bdv .res div{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)} .bdv .res b{display:block;font-size:17px;color:var(--tx)}
+.alerta-g{position:fixed;left:10px;right:10px;top:10px;z-index:27;background:#7f1d1d;border:1px solid #ef4444;color:#fff;border-radius:14px;padding:12px 14px;display:none;box-shadow:0 8px 30px #0008}
+.alerta-g.show{display:flex;gap:10px;align-items:center}
+.alerta-g button{flex:none;height:38px;border-radius:10px;border:1px solid #fca5a5;background:#991b1b;color:#fff;padding:0 12px;font:inherit}
+.dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:28;transition:opacity 1.5s}
+.dim.on{opacity:.6}
+.rest{position:fixed;inset:0;background:#000;z-index:45;display:none;cursor:pointer}
+.rest.show{display:block}
+.rest .rc{position:absolute;text-align:center;transition:left 3s ease,top 3s ease;transform:translate(-50%,-50%)}
+.rest .rt{font-size:44px;font-weight:200;color:#3a4152;letter-spacing:.02em}
+.rest .rd{font-size:12px;color:#2a303d;margin-top:2px}
+.rest .rm{font-size:11px;color:#222833;margin-top:10px}
+.hsel{font:inherit;font-size:13px;background:#0e121b;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+/* criar atalho */
+.cards3{display:grid;gap:8px}
+.bigc{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:14px;padding:12px;font:inherit}
+.bigc span{grid-row:1/3;font-size:30px;text-align:center} .bigc b{font-size:15px} .bigc small{color:var(--mut);font-size:12px}
+.bigc:active{transform:scale(.98)}
+.linkbtn{border:0;background:none;color:var(--cy);font:inherit;font-size:13px;padding:8px 0;cursor:pointer}
+.pick{margin-top:8px;font-size:13px;color:#bff5d3;word-break:break-all} .pick:empty{display:none}
+.pick::before{content:"✓ ";font-weight:700}
+details.mini{margin-top:8px} details.mini summary{cursor:pointer;color:var(--mut);font-size:13px}
+.tile.add{border-style:dashed;color:var(--mut)}
+/* aviso, modal, toast */
+.toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-80px);background:var(--card2);border:1px solid var(--line);padding:8px 16px;border-radius:12px;font-size:13px;transition:transform .25s;z-index:20}
+.toast.show{transform:translate(-50%,0)} .toast.err{border-color:var(--rd)}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:30}
+.pinm{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:31}
+.pinm.show{display:grid}
+.pinm .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:min(320px,92vw);text-align:center}
+.pinm h3{margin:2px 0 4px;font-size:17px} .pinm p{color:var(--mut);font-size:13px;margin:0 0 10px;min-height:1em}
+.pinm .dots{display:flex;justify-content:center;gap:12px;margin:8px 0 6px;height:18px}
+.pinm .dots i{width:14px;height:14px;border-radius:50%;border:2px solid #4a5468}
+.pinm .dots i.f{background:var(--cy);border-color:var(--cy)}
+.pinm .err{color:var(--rd);font-size:13px;min-height:18px}
+.pinm .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pinm .pinpad button{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:22px}
+.pinm .pinpad button.lt{font-size:14px;color:var(--mut)}
+.pinm .pinpad button:active{background:#2a3142}
+.apl{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.apr{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.apr .i{font-size:20px} .apr .n{flex:1;min-width:0} .apr .n b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apr .n small{color:var(--mut);font-size:11px} .apr .on{color:var(--gr)}
+.apr button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px;flex:none}
+.mac .st{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.mac .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.mac label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.mac select,.mac input{box-sizing:border-box;width:100%;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit;font-size:14px;padding:0 8px}
+.mac .hold{position:relative;width:100%;height:64px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;font-weight:600;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.mac .hold .fill{position:absolute;inset:0;width:0;background:#22d3ee44;transition:width .05s linear}
+.mac .hold span{position:relative}
+.mac .hold.run{background:#7f1d1d;border-color:#ef4444}
+.mac .hold:disabled{opacity:.45}
+.mac .bloq{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mac .bloq span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:12px;display:flex;align-items:center;gap:4px}
+.mac .bloq button{border:0;background:none;color:var(--mut);font-size:14px;width:22px;height:22px}
+.modal.show{display:grid}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(340px,90vw);text-align:center}
+.modal .box p{color:var(--mut);font-size:14px}
+.modal .acts{display:flex;gap:10px;margin-top:14px}
+.modal .acts button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;background:var(--card2);color:var(--tx)}
+.modal .acts .yes{background:var(--rd);color:#fff}
+.cover{position:fixed;inset:0;background:radial-gradient(900px 500px at 80% -10%,#1a2440 0,transparent 60%),var(--bg);display:none;place-items:center;z-index:40;text-align:center;padding:24px;overflow:auto}
+.cover.show{display:grid}
+.cover .in{width:min(400px,100%)}
+.cover img.lg{width:64px;height:64px;margin-bottom:6px}
+.cover h2{font-weight:600;margin:6px 0 4px} .cover p{color:var(--mut);line-height:1.5;margin:6px 0}
+.pair{display:none;margin-top:14px} .pair.show{display:block}
+.codein{width:100%;font:inherit;font-size:34px;font-weight:700;letter-spacing:.3em;text-align:center;padding:12px 8px;border-radius:14px;border:2px solid #2d3a57;background:#0e121b;color:var(--tx);font-variant-numeric:tabular-nums}
+.codein:focus{border-color:var(--cy);outline:none}
+.pair .btn{margin-top:10px;width:100%;font-size:15px;padding:14px}
+.pair .err{color:#ffb4b4;min-height:20px;font-size:13px;margin-top:8px}
+.pair details{margin-top:14px;text-align:left;color:var(--mut);font-size:13px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pair summary{cursor:pointer;color:var(--tx)}
+/* boas-vindas */
+.onb{position:fixed;inset:0;z-index:35;background:#000b;display:none;place-items:center;padding:18px}
+.onb.show{display:grid}
+.onb .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(420px,100%);text-align:center}
+.onb .e{font-size:44px}
+.onb h2{margin:8px 0 6px;font-size:20px} .onb p{color:var(--mut);line-height:1.5;margin:0 0 14px}
+.onb .dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.onb .dots i{width:8px;height:8px;border-radius:50%;background:#2a3246} .onb .dots i.on{background:var(--cy)}
+.onb .acts{display:flex;gap:8px}
+/* ajustes */
+.aj h3{margin-bottom:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.opt:last-child{border-bottom:0}
+.opt .t{font-size:14px} .opt .d{font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}
+.switch.sm{width:52px;height:30px} .switch.sm i{width:22px;height:22px} .switch.sm.on i{left:26px}
+.rng{display:flex;align-items:center;gap:10px} .rng input{flex:1;accent-color:var(--cy)} .rng b{min-width:44px;text-align:right}
+.inp{width:100%;font:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0e121b;color:var(--tx)}
+.res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.res button{text-align:left}
+.alist{display:flex;flex-direction:column;gap:6px}
+.aitem{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:6px 6px 6px 12px}
+.aitem .e{font-size:22px;width:28px;text-align:center}
+.aitem .tx{flex:1;min-width:0} .aitem .t1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .aitem .t2{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aitem button{border:0;background:#0e121b;color:var(--tx);width:40px;height:40px;border-radius:10px;font-size:15px;flex:none}
+.sheet{position:fixed;inset:0;z-index:32;background:#000a;display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet .box{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.sheet h2{font-size:17px;margin:0 0 12px}
+.fld{margin-bottom:12px} .fld>label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;min-height:40px}
+.chips button.on{border-color:var(--cy);background:#17263a}
+.chips button:disabled{opacity:.4}
+.prev{font-size:13px;color:var(--mut);margin-top:6px} .prev b{color:var(--tx)}
+.plist{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.plist button{text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+.plist button small{color:var(--mut);display:block;font-size:11px}
+.danger-btn{background:#3a1d1d!important;border-color:#7f2d2d!important;color:#ffd7d7!important}
+</style>
+</head>
+<body>
+
+<div class="pager" id="pager">
+
+  <!-- 1. PAINEL -->
+  <section class="page p1" data-name="Painel">
+    <div class="card clock">
+      <div class="brand"><img src="/assets/logo.svg" alt=""><span class="nm">PainelM</span><span class="beta">BETA</span></div>
+      <div>
+        <div class="time num" id="time">--:--</div>
+        <div class="date" id="date"></div>
+      </div>
+      <div>
+        <div class="wx"><div class="ic" id="wx-ic">⛅</div><div><div class="tp num" id="wx-tp">--°</div></div>
+          <div class="ds" id="wx-ds">carregando clima…</div></div>
+        <div class="hours" id="wx-h"></div>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <h3>Sistema <span id="p-host"></span></h3>
+      <div class="gauges">
+        <div class="gauge" id="g-cpu"></div><div class="gauge" id="g-gpu"></div>
+        <div class="gauge" id="g-ram"></div><div class="gauge" id="g-disk"></div>
+      </div>
+      <canvas class="spark" id="sp-cpu"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>Tocando agora <span id="m-app"></span></h3>
+      <div class="np"><div class="art" id="m-art1">♪</div>
+        <div class="meta"><div class="tt" id="m-tt1">Nada tocando</div><div class="ar" id="m-ar1"></div></div></div>
+      <div class="ctrls"><button data-m="prev">⏮</button><button class="pp" data-m="play_pause" id="m-pp1">▶</button><button data-m="next">⏭</button>
+        <button class="sw" id="m-sw" title="trocar fonte">⇄</button></div>
+    </div>
+
+    <div class="card net">
+      <h3>Rede <span id="n-ping"></span></h3>
+      <div class="split">
+        <div><div class="k hint">↓ download</div><div class="big num" id="n-down">--</div></div>
+        <div><div class="k hint">↑ upload</div><div class="big num" id="n-up">--</div></div>
+      </div>
+      <canvas class="spark" id="sp-net"></canvas>
+      <div id="bat-box"></div>
+    </div>
+
+    <div class="card vol">
+      <h3>Volume <span id="qv-sub">geral do PC</span></h3>
+      <div class="qv-top">
+        <button class="qv-mute" id="qv-mute">🔊</button>
+        <div class="big num" id="qv-val">--<small>%</small></div>
+        <div class="qv-btns"><button data-step="-0.1">−</button><button data-step="0.1">+</button>
+          <button id="qv-mic" title="microfone">🎙️</button></div>
+      </div>
+      <div class="hslider" id="qv-sl"><div class="fill"></div><div class="knob"></div></div>
+    </div>
+  </section>
+
+  <!-- 2. HARDWARE -->
+  <section class="page" data-name="Hardware">
+    <div class="card full monbtn">
+      <div class="split" style="align-items:center;gap:10px"><div><h3 style="margin:0">📺 Modo monitor</h3><div class="hint">Tela limpa, só com o que você escolher. Bom para deixar aberto enquanto joga.</div></div>
+      <button class="btn" id="mon-abrir" style="flex:none;height:46px;padding:0 16px">Abrir</button></div>
+    </div>
+    <div class="card full">
+      <h3>📼 Registro de bordo <span id="bd-st">gravando</span></h3>
+      <div class="hint">O PainelM guarda sempre os últimos 30 minutos de temperatura, consumo e uso. Se a placa de vídeo travar, algo ficar quente demais ou o PC reiniciar sozinho, ele salva esse trecho e avisa aqui, no PC e (se configurado no PC) no Discord.</div>
+      <div class="bdl" id="bd-lista"></div>
+      <div class="btnrow" style="margin-top:8px"><button class="btn" id="bd-salvar">💾 Salvar os últimos 30 min agora</button></div>
+    </div>
+    <div class="card span2">
+      <h3>Processador <span id="h-cpuname"></span></h3>
+      <div class="split">
+        <div><div class="big num" id="h-cpu">--<small>%</small></div><div class="hint" id="h-cpuinfo"></div></div>
+        <div style="text-align:right"><div class="big num" id="h-cputemp">--</div><div class="hint">temperatura</div></div>
+      </div>
+      <div class="cores" id="h-cores"></div>
+    </div>
+    <div class="card">
+      <h3>Memória</h3>
+      <div class="row"><span class="k">RAM</span><b class="num" id="h-ram">--</b></div><div class="bar"><i id="h-ramb"></i></div>
+      <div class="row"><span class="k">Arquivo de paginação</span><b class="num" id="h-swap">--</b></div><div class="bar"><i id="h-swapb"></i></div>
+      <div class="row"><span class="k">Processos</span><b class="num" id="h-nproc">--</b></div>
+      <div class="row"><span class="k">Ligado há</span><b class="num" id="h-up">--</b></div>
+    </div>
+    <div class="card" id="h-gpus"><h3>Placa de vídeo</h3><div class="hint">Procurando…</div></div>
+    <div class="card" id="h-fpscard">
+      <h3>FPS <span id="h-fpsapp">jogo em foco</span></h3>
+      <div id="h-fps"><div class="hint">Carregando…</div></div>
+    </div>
+    <div class="card">
+      <h3>Discos <span id="h-io"></span></h3>
+      <div id="h-disks"></div>
+    </div>
+    <div class="card">
+      <h3>Sensores</h3>
+      <div id="h-sens"></div>
+    </div>
+    <div class="card proc">
+      <h3><span style="color:var(--mut)">Programas</span><span class="seg" id="pr-seg"><button data-o="cpu" class="on">CPU</button><button data-o="ram">RAM</button></span></h3>
+      <div id="h-procs"></div>
+      <div class="hint" style="margin-top:6px">Toque num programa para fechar.</div>
+    </div>
+    <div class="card">
+      <h3>Este PC</h3>
+      <div id="h-sys"></div>
+    </div>
+  </section>
+
+  <!-- 3. MÍDIA E SOM -->
+  <section class="page" data-name="Som">
+    <div class="card media-big">
+      <h3>Tocando agora <span id="m-app2"></span></h3>
+      <div class="np"><div class="art" id="m-art2">♪</div>
+        <div class="meta"><div class="tt" id="m-tt2">Nada tocando</div><div class="ar" id="m-ar2"></div>
+          <div class="prog num" id="m-prog"><span id="m-pos">0:00</span><div class="bar"><i id="m-bar"></i></div><span id="m-dur">0:00</span></div>
+        </div></div>
+      <div class="ctrls"><button data-m="prev">⏮</button><button class="pp" data-m="play_pause" id="m-pp2">▶</button><button data-m="next">⏭</button></div>
+      <div class="srcs" id="m-srcs"></div>
+    </div>
+    <div class="card span2">
+      <h3>Mesa de som <span>arraste para ajustar</span></h3>
+      <div class="mixer" id="mixer"><div class="hint">Mesa de som disponível no Windows.</div></div>
+    </div>
+    <div class="card full">
+      <h3>Saída de cada programa <span>som e microfone</span></h3>
+      <div class="hint" style="margin:-2px 0 8px">Escolha onde cada programa toca e qual microfone ele usa. "Padrão" segue o dispositivo escolhido abaixo. O Windows lembra da escolha na próxima vez.</div>
+      <div class="rotas" id="rotas"><div class="hint">Abra um programa que toque som para ele aparecer aqui.</div></div>
+    </div>
+    <div class="card full">
+      <h3>🛡️ Programas protegidos <span>o PainelM não mexe no som deles</span></h3>
+      <div class="hint">Estes programas não aparecem na mesa de som nem em "Saída de cada programa": o PainelM não lê nem muda o volume ou a saída deles. Bom para jogos que escolhem o som por conta própria, como o R6. Verde = aberto agora.</div>
+      <div class="chips" id="prot"></div>
+      <div class="btnrow"><button class="btn" id="prot-add">➕ Proteger outro programa</button></div>
+      <div class="hint" style="margin-top:8px">⚠ Trocar o <b>dispositivo padrão</b> (cartão abaixo) no meio de uma partida ainda afeta jogos que usam "Padrão" como saída. Com o jogo aberto, prefira trocar dentro do próprio jogo.</div>
+    </div>
+    <div class="card full">
+      <h3>Dispositivos <span>toque para trocar</span></h3>
+      <div class="devs">
+        <div><div class="dl">🔊 Saída de som</div><div id="d-out" class="dlist"><div class="hint">—</div></div></div>
+        <div><div class="dl">🎙️ Microfone</div><div id="d-in" class="dlist"><div class="hint">—</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ATALHOS -->
+  <section class="page" data-name="Atalhos">
+    <div class="card full">
+      <h3>Atalhos <span>crie e edite em ⚙️ Ajustes</span></h3>
+      <div class="subtabs" id="subtabs"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="card full">
+      <h3>Energia</h3>
+      <div class="power">
+        <button data-p="lock"><span class="e">🔒</span>Bloquear</button>
+        <button data-p="monitor_off"><span class="e">🌙</span>Desligar tela</button>
+        <button data-p="sleep" class="danger"><span class="e">💤</span>Suspender</button>
+        <button data-p="restart" class="danger"><span class="e">🔄</span>Reiniciar</button>
+        <button data-p="shutdown" class="danger"><span class="e">⏻</span>Desligar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONTROLE (teclado e mouse) -->
+  <section class="page pc" data-name="Controle">
+    <div class="card full ctl-top">
+      <div><b>Teclado e mouse do PC</b><div class="hint" id="ctl-st">Desligado: o celular não mexe no PC.</div></div>
+      <button class="switch" id="ctl-sw" aria-label="ligar controle"><i></i></button>
+    </div>
+    <div class="card span2 padcard">
+      <div class="pad off" id="pad"><div class="padhint" id="padhint">Ligue o controle acima</div></div>
+      <div class="mbtns"><button data-mb="l">Esquerdo</button><button data-mb="m">Meio</button><button data-mb="r">Direito</button></div>
+      <div class="sens"><span class="hint">Velocidade</span><input type="range" id="sens" min="0.5" max="4" step="0.1" value="1.6"></div>
+    </div>
+    <div class="card kbcard">
+      <h3>Teclado <span>o que digitar vai direto para o PC</span></h3>
+      <input id="kb" class="kb" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Toque aqui para digitar…">
+      <div class="keys" id="keys">
+        <button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="backspace">⌫</button><button data-k="enter">Enter</button>
+        <button data-k="up">↑</button><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button>
+        <button data-k="home">Home</button><button data-k="end">End</button><button data-k="delete">Del</button><button data-k="win">Win</button>
+        <button data-k="ctrl+c">Ctrl+C</button><button data-k="ctrl+v">Ctrl+V</button><button data-k="ctrl+z">Ctrl+Z</button><button data-k="ctrl+a">Ctrl+A</button>
+        <button data-k="alt+tab">Alt+Tab</button><button data-k="alt+f4">Alt+F4</button><button data-k="f5">F5</button><button data-k="f11">F11</button>
+        <button data-k="voldown">🔉</button><button data-k="volup">🔊</button><button data-k="volmute">🔇</button><button data-k="playpause">⏯</button>
+      </div>
+    </div>
+    <div class="card full mac" id="mac">
+      <h3>Macro de clique <span>cliques automáticos</span></h3>
+      <div class="st" id="mac-st">Bloqueado. Para usar, ligue "Permitir macro de clique" em ⚙️ Ajustes.</div>
+      <div class="row2">
+        <label>Cliques por segundo<select id="mac-cps"><option>1</option><option>2</option><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="50">50 (rápido)</option><option value="100">100 (muito rápido)</option><option value="500">500 (extremo)</option><option value="1000">1000 (extremo)</option></select></label>
+        <label>Botão<select id="mac-bt"><option value="l">Esquerdo</option><option value="r">Direito</option></select></label>
+      </div>
+      <div class="row2">
+        <label>Parar depois de<select id="mac-min"><option value="q50">50 cliques (×50)</option><option value="q100">100 cliques (×100)</option><option value="q500">500 cliques (×500)</option><option value="q1000">1000 cliques (×1000)</option><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="0" selected>Até eu parar</option></select></label>
+        <label>Cliques feitos<input id="mac-n" value="0" readonly></label>
+      </div>
+      <div class="hint" id="mac-aviso" hidden style="color:var(--am);margin:-2px 0 8px">⚠ Acima de 50 por segundo, muitos programas não conseguem contar todos os cliques e alguns podem travar. Teste primeiro com "50 cliques".</div>
+      <button class="hold" id="mac-go" disabled><div class="fill" id="mac-fill"></div><span id="mac-lb">Segure 2 segundos para ligar</span></button>
+      <div class="hint" style="margin-top:8px">Para parar: toque aqui, <b>mexa o mouse</b> do PC ou aperte <b>F8</b> no teclado do PC. Ele também para sozinho se um jogo da lista abaixo aparecer na tela.</div>
+      <div class="hint" style="margin-top:10px"><b>Nunca clica nestes programas</b> (anti-cheat):</div>
+      <div class="bloq" id="mac-bloq"></div>
+      <div class="btnrow"><button class="btn" id="mac-add">➕ Bloquear outro programa</button></div>
+    </div>
+  </section>
+
+  <!-- 6. ENVIAR (área de transferência e arquivos) -->
+  <section class="page" data-name="Enviar">
+    <div class="card">
+      <h3>Texto e links <span>nos dois sentidos</span></h3>
+      <textarea id="clip" class="clip" placeholder="Escreva ou cole aqui um texto ou link…"></textarea>
+      <div class="btnrow"><button class="btn pri" id="clip-send">📤 Mandar para o PC</button><button class="btn" id="clip-get">📥 Pegar do PC</button></div>
+      <div class="hint" id="clip-hint">Mandando, o texto já fica copiado no PC: é só dar Ctrl+V.</div>
+    </div>
+    <div class="card">
+      <h3>📱 → 💻 Do celular para o PC <span id="up-pasta"></span></h3>
+      <label class="btn pri filebtn">📁 Escolher fotos ou arquivos<input type="file" id="up-in" multiple hidden></label>
+      <div id="up-list" class="uplist"></div>
+      <div class="btnrow"><button class="btn" id="up-open">Abrir a pasta no PC</button></div>
+    </div>
+    <div class="card full">
+      <h3>💻 → 📱 Do PC para o celular <span id="pc-n"></span></h3>
+      <div class="hint">No PC, clique com o <b>botão direito</b> num arquivo → <b>Enviar para</b> → <b>PainelM (celular)</b>. Ou coloque arquivos na pasta "Para o celular". Eles aparecem aqui sozinhos.</div>
+      <div class="pclist" id="pc-list"></div>
+      <div class="btnrow"><button class="btn" id="pc-open">Abrir a pasta "Para o celular" no PC</button></div>
+    </div>
+  </section>
+
+  <!-- 7. AJUSTES -->
+  <section class="page aj" data-name="Ajustes">
+    <div class="card">
+      <h3>Sobre <span id="aj-pc"></span></h3>
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="/assets/logo.svg" alt="" style="width:48px;height:48px">
+        <div><div style="font-size:18px;font-weight:650">PainelM <span class="beta">BETA</span></div>
+          <div class="hint" id="aj-ver">versão —</div><div class="hint">criado por <b style="color:var(--tx)">Mafar</b></div></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Saiu versão nova? Baixe o <b>PainelM.zip</b> no PC e dê dois cliques em <b>Atualizar PainelM</b>. Suas configurações ficam.</div>
+      <div class="btnrow" style="margin-top:12px"><button class="btn" id="aj-onb">👋 Ver as dicas de novo</button><button class="btn" id="aj-guia">📖 Guia de uso</button></div>
+    </div>
+    <div class="card">
+      <h3>Tela</h3>
+      <div class="opt"><div><div class="t">Tela cheia automática</div><div class="d">Esconde a barra do navegador no primeiro toque.</div></div><button class="switch sm" id="aj-fs" aria-label="Tela cheia automática"><i></i></button></div>
+      <div class="opt"><div><div class="t">Vibrar ao tocar</div><div class="d">Um toque leve de confirmação nos botões.</div></div><button class="switch sm" id="aj-vib" aria-label="Vibrar ao tocar"><i></i></button></div>
+      <div class="opt"><div><div class="t">Ficar em tela cheia agora</div></div><button class="btn" id="aj-fsnow" style="flex:none;padding:10px 14px">⛶ Tela cheia</button></div>
+    </div>
+    <div class="card">
+      <h3>Proteção da tela <span>deste celular</span></h3>
+      <div class="hint" style="margin-bottom:4px">Uma tela acesa o dia todo com os mesmos desenhos pode ficar marcada. Isto evita.</div>
+      <div class="opt"><div><div class="t">Mover a tela de leve</div><div class="d">Tudo anda 1 a 3 pixels a cada 2 minutos. Você não percebe.</div></div><button class="switch sm" id="pt-mov" aria-label="Mover a tela de leve"><i></i></button></div>
+      <div class="opt"><div><div class="t">Escurecer à noite</div><div class="d">Das <select id="pt-de" class="hsel" aria-label="Começa às"></select> às <select id="pt-ate" class="hsel" aria-label="Termina às"></select>. Toque para clarear por 2 min.</div></div><button class="switch sm" id="pt-noite" aria-label="Escurecer à noite"><i></i></button></div>
+      <div class="opt"><div><div class="t">Descansar quando você sair do PC</div><div class="d">Fica preto, com um relógio pequeno. Não descansa com jogo, música ou vídeo rodando.</div></div>
+        <select id="pt-sair" class="hsel" aria-label="Descansar depois de"><option value="0">Nunca</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
+      <div class="opt"><div><div class="t">Descansar com o PC desligado</div><div class="d">Quando o PC dorme ou desliga, em vez de deixar um aviso parado na tela.</div></div><button class="switch sm" id="pt-off" aria-label="Descansar com o PC desligado"><i></i></button></div>
+      <div class="btnrow"><button class="btn" id="pt-test">🌙 Ver como fica o descanso</button></div>
+    </div>
+    <div class="card">
+      <h3>Cidade do clima <span id="aj-cid"></span></h3>
+      <div style="display:flex;gap:8px"><input class="inp" id="aj-city" placeholder="Digite o nome da cidade" autocomplete="off"><button class="btn pri" id="aj-cbusca" style="flex:none;padding:0 16px">Buscar</button></div>
+      <div class="res" id="aj-cres"></div>
+    </div>
+    <div class="card">
+      <h3>Alerta vermelho</h3>
+      <div class="hint" style="margin-bottom:8px">CPU e GPU ficam vermelhas quando passam deste valor por 3 segundos.</div>
+      <div class="opt"><div class="t">CPU</div><div class="rng" style="flex:1;max-width:220px"><input type="range" min="50" max="100" step="5" id="aj-acpu"><b id="aj-acpu-v"></b></div></div>
+      <div class="opt"><div class="t">GPU</div><div class="rng" style="flex:1;max-width:220px"><input type="range" min="50" max="100" step="5" id="aj-agpu"><b id="aj-agpu-v"></b></div></div>
+    </div>
+    <div class="card">
+      <h3>Páginas</h3>
+      <div class="hint" style="margin-bottom:4px">Desligue as que você não usa: elas somem da barra de baixo.</div>
+      <div id="aj-pags"></div>
+    </div>
+    <div class="card full">
+      <h3>Atalhos <span>toque para editar</span></h3>
+      <div class="alist" id="aj-atal"></div>
+      <div class="btnrow"><button class="btn pri" id="aj-add">➕ Criar atalho</button><button class="btn" id="aj-edpc">💻 Editar no PC</button></div>
+      <div class="hint">"Editar no PC" abre uma janela no computador, mais fácil de usar com mouse e teclado.</div>
+    </div>
+    <div class="card full">
+      <h3>Atualizações <span id="up-ver"></span></h3>
+      <div class="opt"><div><div class="t" id="up-t">Procurando…</div><div class="d" id="up-d">O PainelM procura versões novas no GitHub a cada 6 horas.</div></div>
+        <button class="btn" id="up-go" style="flex:none;padding:10px 14px">Procurar</button></div>
+      <div class="hint" id="up-notas" hidden style="white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--card2);border-radius:10px;padding:8px 10px;margin:4px 0 10px"></div>
+      <h3>Segurança</h3>
+      <div class="opt"><div><div class="t" id="aj-este">Este aparelho</div><div class="d" id="aj-este-d"></div></div></div>
+      <div class="opt"><div><div class="t">PIN para ações perigosas</div><div class="d" id="aj-pin-st"></div></div></div>
+      <div class="opt"><div><div class="t">Permitir macro de clique</div><div class="d" id="aj-mac-st">Libera o macro (página Controle) por 30 minutos.</div></div><button class="switch sm" id="aj-mac" aria-label="Permitir macro de clique"><i></i></button></div>
+      <div class="hint" style="margin-top:8px">🔒 A lista de aparelhos, o PIN e os avisos ficam <b>só no PC</b>, para ninguém mexer pelo celular: ícone do PainelM perto do relógio → <b>Aparelhos e segurança</b>.</div>
+    </div>
+    <div class="card">
+      <h3>No PC</h3>
+      <div class="opt"><div><div class="t">Ligar junto com o Windows</div><div class="d">O PainelM abre sozinho, escondido, quando o PC liga.</div></div><button class="switch sm" id="aj-auto" aria-label="Ligar junto com o Windows"><i></i></button></div>
+      <div class="opt"><div><div class="t">Medir FPS dos jogos</div><div class="d">Precisa ativar uma vez no PC (veja o guia).</div></div><button class="switch sm" id="aj-fps" aria-label="Medir FPS"><i></i></button></div>
+      <div class="opt"><div><div class="t">Temperaturas pelo HWiNFO</div><div class="d" id="aj-hw-st">Opcional. Temperatura do processador e outros sensores, lidos do HWiNFO aberto (veja o guia).</div></div><button class="switch sm" id="aj-hw" aria-label="Ler temperaturas do HWiNFO"><i></i></button></div>
+      <div class="opt"><div><div class="t">Temperatura da placa AMD</div><div class="d" id="aj-amd-st">Lida direto do driver da AMD, sem instalar nada.</div></div><button class="switch sm" id="aj-amd" aria-label="Ler temperatura da placa AMD"><i></i></button></div>
+      <div class="opt"><div><div class="t">Desligar o PainelM</div><div class="d">Para ligar de novo, abra o PainelM no PC.</div></div><button class="btn danger-btn" id="aj-off" style="flex:none;padding:10px 14px">Desligar</button></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar" id="nav" aria-label="Páginas"></nav>
+<div class="dim" id="dim" aria-hidden="true"></div>
+<div class="alerta-g" id="alerta-g" role="alert"><div style="flex:1"><b>⚠ <span id="alerta-t"></span></b><div style="font-size:12px;opacity:.85">Os 30 minutos antes foram salvos no registro de bordo.</div></div><button id="alerta-ver">Ver</button><button id="alerta-x" aria-label="Fechar">✕</button></div>
+<div class="bdv" id="bdv" role="dialog" aria-label="Registro de bordo"><div class="box">
+  <h3 id="bdv-t">Registro</h3><div class="sub" id="bdv-s"></div>
+  <div class="res" id="bdv-res"></div>
+  <div style="font-size:13px;font-weight:600">Temperaturas (°C)</div><svg id="bdv-g1" viewBox="0 0 400 200"></svg>
+  <div class="lg"><span><i style="background:#f59e0b"></i>GPU</span><span><i style="background:#ef4444"></i>GPU hotspot</span><span><i style="background:#22d3ee"></i>CPU</span><span><i style="background:#a78bfa"></i>Memória GPU</span></div>
+  <div style="font-size:13px;font-weight:600">Uso e consumo</div><svg id="bdv-g2" viewBox="0 0 400 200"></svg>
+  <div class="lg"><span><i style="background:#f59e0b"></i>GPU %</span><span><i style="background:#22d3ee"></i>CPU %</span><span><i style="background:#4ade80"></i>GPU W</span><span><i style="background:#e879f9"></i>FPS</span></div>
+  <div class="btnrow"><a class="btn" id="bdv-dl" href="#" download>⬇️ Baixar planilha</a><button class="btn" id="bdv-x">Fechar</button></div>
+</div></div>
+<div class="mon" id="mon" role="dialog" aria-label="Modo monitor">
+  <div class="mg" id="mon-g"></div>
+  <div class="mbar"><button id="mon-ed" aria-label="Escolher o que aparece">⚙️</button><button id="mon-x" aria-label="Fechar o modo monitor">✕</button></div>
+  <div class="med" id="mon-med"><div class="box">
+    <h3>O que aparece no modo monitor</h3>
+    <p>Ligue o que quer ver e use as setas para mudar a ordem. Fica salvo neste celular.</p>
+    <div id="mon-lista"></div>
+    <div class="opt" style="margin-top:12px"><div><div class="t">Abrir sozinho quando um jogo começar</div><div class="d">Usa o medidor de FPS (⚙️ Ajustes). Fecha sozinho quando o jogo fecha.</div></div><button class="switch sm" id="mon-auto" aria-label="Abrir sozinho com jogo"><i></i></button></div>
+    <button class="btn" id="mon-ok" style="width:100%;margin-top:14px;height:48px">Pronto</button>
+  </div></div>
+</div>
+<div class="rest" id="rest" role="button" aria-label="Tela em descanso. Toque para voltar."><div class="rc" id="rest-c"><div class="rt num" id="rest-t">--:--</div><div class="rd" id="rest-d"></div><div class="rm" id="rest-m">toque para voltar</div></div></div>
+<div class="conn" id="conn" role="status" aria-live="polite">⚠ Sem conexão com o PC · tentando de novo…</div>
+<div class="onb" id="onb" role="dialog" aria-modal="true" aria-labelledby="onb-t"><div class="box">
+  <div class="dots" id="onb-dots"></div><div class="e" id="onb-e"></div><h2 id="onb-t"></h2><p id="onb-p"></p>
+  <div class="acts"><button class="btn" id="onb-skip">Pular</button><button class="btn pri" id="onb-next">Próximo</button></div>
+</div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><div class="box">
+  <h2 id="ed-t">Criar atalho</h2>
+  <div id="ed-escolha">
+    <p class="hint" style="margin:0 0 10px">O que o botão vai fazer?</p>
+    <div class="cards3">
+      <button class="bigc" data-modo="programa"><span>🎮</span><b>Abrir programa ou jogo</b><small>Steam, Discord, Spotify, um site…</small></button>
+      <button class="bigc" data-modo="pasta"><span>📁</span><b>Abrir uma pasta</b><small>Downloads, Documentos, uma pasta de jogos…</small></button>
+      <button class="bigc" data-modo="teclas"><span>⌨️</span><b>Apertar teclas</b><small>Mutar no Discord, print, trocar janela…</small></button>
+    </div>
+    <button class="linkbtn" id="ed-cmd" data-modo="comando">Avançado: comando do Windows</button>
+    <button class="linkbtn" id="ed-pc" style="display:block">💻 Prefere fazer no PC? Abrir o editor no computador</button>
+    <div class="btnrow"><button class="btn" id="ed-cancel0">Cancelar</button></div>
+  </div>
+  <div id="ed-campos">
+    <button class="linkbtn" id="ed-voltar">← Escolher outro tipo</button>
+    <div class="fld" id="ed-abrir"><label>1. Qual programa ou jogo?</label>
+      <div class="btnrow" style="margin:0"><button class="btn pri" id="ed-lista">📋 Escolher da lista</button><button class="btn" id="ed-proc">📂 Procurar no PC</button></div>
+      <input class="inp" id="ed-busca" placeholder="Procurar na lista… (ex.: steam, spotify)" style="display:none;margin-top:8px">
+      <div class="plist" id="ed-plist"></div>
+      <div class="pick" id="ed-pick-a"></div>
+      <details class="mini"><summary>Prefere um site?</summary><input class="inp" id="ed-valor-a" placeholder="https://youtube.com" style="margin-top:6px"></details></div>
+    <div class="fld" id="ed-pasta"><label>1. Qual pasta?</label>
+      <div class="chips" id="ed-pastas"><span class="hint">Carregando…</span></div>
+      <button class="btn" id="ed-procp" style="margin-top:8px">📂 Escolher outra pasta no PC</button>
+      <div class="pick" id="ed-pick-p"></div></div>
+    <div class="fld" id="ed-teclas"><label>1. Quais teclas?</label>
+      <button class="btn pri" id="ed-gravar" style="width:100%">⏺ Gravar: aperte as teclas no teclado do PC</button>
+      <div class="prev" id="ed-gst"></div>
+      <details class="mini" id="ed-manual"><summary>Ou monte aqui, tocando</summary>
+        <div class="chips" id="ed-mods" style="margin-top:8px"><button data-m="ctrl">Ctrl</button><button data-m="shift">Shift</button><button data-m="alt">Alt</button><button data-m="win">Win</button><button data-m="rctrl">Ctrl direito</button><button data-m="ralt">Alt direito</button></div>
+        <input class="inp" id="ed-tecla" placeholder="+ tecla: letra, número, F5, enter, esc…" autocapitalize="off" autocomplete="off" style="margin-top:8px"></details>
+      <div class="prev">Vai apertar: <b id="ed-combo">—</b></div></div>
+    <div class="fld" id="ed-comando"><label for="ed-valor-c">1. Comando do Windows</label><input class="inp" id="ed-valor-c" placeholder="Ex.: ipconfig /flushdns"></div>
+    <div class="fld"><label for="ed-nome">2. Nome e ícone do botão</label>
+      <div style="display:flex;gap:8px"><input class="inp" id="ed-ico" maxlength="4" style="width:64px;text-align:center;font-size:20px" aria-label="Ícone (emoji)"><input class="inp" id="ed-nome" maxlength="30" placeholder="Nome do botão"></div>
+      <div class="chips" id="ed-icos" style="margin-top:6px"></div></div>
+    <details class="mini" id="ed-mais"><summary>Mais opções</summary>
+      <div class="opt" style="border:0;padding:8px 0 4px"><div><div class="t">Só aparecer com um programa aberto</div><div class="d">Ex.: botões do Discord só quando o Discord estiver aberto (ganha uma aba).</div></div><button class="switch sm" id="ed-appsw" aria-label="Só aparecer com um programa aberto"><i></i></button></div>
+      <div id="ed-appbox" style="display:none"><select class="inp" id="ed-app"></select>
+        <input class="inp" id="ed-aba" maxlength="20" placeholder="Nome da aba (ex.: Discord)" style="margin-top:8px"></div></details>
+    <div class="err" id="ed-err" style="color:#ffb4b4;font-size:13px;min-height:18px;margin-top:6px"></div>
+    <div class="btnrow"><button class="btn" id="ed-test">▶ Testar</button><button class="btn pri" id="ed-save">Salvar</button></div>
+    <div class="btnrow"><button class="btn danger-btn" id="ed-del">Excluir</button><button class="btn" id="ed-cancel">Cancelar</button></div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box"><h3 id="mo-t">Tem certeza?</h3><p id="mo-p"></p>
+  <div class="acts"><button id="mo-no">Cancelar</button><button class="yes" id="mo-yes">Confirmar</button></div></div></div>
+<div class="pinm" id="pinm" role="dialog" aria-label="PIN"><div class="box">
+  <h3 id="pin-t">Digite o PIN</h3><p id="pin-p"></p>
+  <div class="dots" id="pin-dots"></div><div class="err" id="pin-err" role="alert"></div>
+  <div class="pinpad" id="pin-pad">
+    <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button><button class="lt" data-x="cancel">Cancelar</button><button>0</button><button class="lt" data-x="del">⌫</button>
+  </div>
+  <button class="btn pri" id="pin-ok" style="width:100%;margin-top:10px;height:46px">OK</button>
+</div></div>
+<div class="cover" id="cover"><div class="in">
+  <img class="lg" src="/assets/logo.svg" alt=""><div><span style="font-weight:700;font-size:20px">PainelM</span> <span class="beta">BETA</span></div>
+  <h2 id="cv-t">Conectando…</h2><p id="cv-p"></p>
+  <form class="pair" id="pair" autocomplete="off">
+    <label for="pair-in" class="sr">Código de 6 dígitos</label>
+    <input class="codein" id="pair-in" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="000 000">
+    <button class="btn pri" type="submit" id="pair-go">Conectar</button>
+    <div class="err" id="pair-err" role="alert"></div>
+    <details><summary>Onde acho o código?</summary>
+      No PC, clique no ícone do <b>PainelM</b> perto do relógio (canto de baixo, à direita; às vezes escondido na setinha ^) e escolha <b>Conectar um celular</b>. O código de 6 números aparece na tela.</details>
+  </form>
+  <p style="margin-top:18px;font-size:11px;color:var(--dim)">criado por Mafar</p>
+</div></div>
+
+<script>
+"use strict";
+const VERSAO_PAGINA = "2.0 beta";  // tem que ser igual à do programa do PC (agent.py)
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const nf = (n, d = 0) => (n == null || isNaN(n)) ? "--" : n.toLocaleString("pt-BR", {maximumFractionDigits: d, minimumFractionDigits: d});
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function bytes(b, d = 1) {
+  if (b == null) return "--";
+  const u = ["B","KB","MB","GB","TB"]; let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return nf(b, i < 2 ? 0 : d) + " " + u[i];
+}
+const rate = b => bytes(b) + "/s";
+function toks(n) {
+  if (n == null) return "--";
+  if (n >= 1e9) return nf(n/1e9, 2) + " bi";
+  if (n >= 1e6) return nf(n/1e6, 2) + " mi";
+  if (n >= 1e3) return nf(n/1e3, 0) + " mil";
+  return nf(n);
+}
+function dur(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0");
+}
+function longdur(s) {
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return (d ? d + "d " : "") + (d || h ? h + "h " : "") + m + "min";
+}
+const heat = p => p >= 90 ? "var(--rd)" : p >= 70 ? "var(--am)" : p >= 40 ? "var(--cy)" : "var(--gr)";
+const tcol = t => t == null ? "var(--mut)" : t >= 85 ? "var(--rd)" : t >= 70 ? "var(--am)" : "var(--gr)";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- páginas ---------- */
+const pager = $("#pager"); let pages = $$(".page");
+const ICONES = {Painel: "📊", Hardware: "🖥️", Som: "🔊", Atalhos: "⚡", Controle: "🖱️", Enviar: "📤", Ajustes: "⚙️"};
+// título escondido (para leitores de tela) e o crédito no fim de cada página
+$$(".page").forEach(p => {
+  p.insertAdjacentHTML("afterbegin", `<h2 class="sr">${p.dataset.name}</h2>`);
+  p.insertAdjacentHTML("beforeend", `<div class="credit">PainelM <span class="beta">BETA</span> · criado por <b>Mafar</b></div>`);
+});
+function buildNav() {
+  pages = $$(".page").filter(p => !p.hidden);
+  $("#nav").innerHTML = `<div class="tb-brand" aria-hidden="true"><img src="/assets/logo.svg" alt="">PainelM <span class="beta">BETA</span></div>` + pages.map((p, i) => `<button data-i="${i}" aria-label="${p.dataset.name}"><i aria-hidden="true">${ICONES[p.dataset.name] || "•"}</i><span class="lbl">${p.dataset.name}</span></button>`).join("");
+  markNav();
+}
+buildNav();
+$("#nav").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { buzz(); pager.scrollTo({left: pager.clientWidth * b.dataset.i, behavior: "smooth"}); } };
+function curPage(){ return Math.round(pager.scrollLeft / pager.clientWidth); }
+function irPara(nome) { const i = pages.findIndex(p => p.dataset.name === nome); if (i >= 0) pager.scrollTo({left: pager.clientWidth * i, behavior: "smooth"}); }
+function markNav(){
+  if (!pager.clientWidth) return;
+  const c = curPage();
+  $$("#nav button").forEach((b, i) => { b.classList.toggle("on", i === c); b.setAttribute("aria-current", i === c ? "page" : "false"); });
+  pages.forEach((p, i) => p.inert = i !== c);  // o Tab não entra em páginas fora da tela
+  store.set("mp_pg", c);
+}
+pager.addEventListener("scroll", () => requestAnimationFrame(markNav));
+window.addEventListener("resize", () => pager.scrollTo({left: pager.clientWidth * (+store.get("mp_pg") || 0)}));
+requestAnimationFrame(() => { pager.scrollLeft = pager.clientWidth * (+store.get("mp_pg") || 0); markNav(); });
+
+function telaCheia() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); }
+// tela cheia automática no primeiro toque (dá para desligar em Ajustes)
+document.addEventListener("pointerdown", () => { if (store.get("mp_fs") !== "0") telaCheia(); }, {capture: true});
+
+let toastT;
+function toast(msg, err) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", 2200);
+}
+function confirmar(titulo, texto) {
+  return new Promise(res => {
+    $("#mo-t").textContent = titulo; $("#mo-p").textContent = texto; $("#modal").classList.add("show");
+    const fim = v => { $("#modal").classList.remove("show"); res(v); };
+    $("#mo-yes").onclick = () => fim(true); $("#mo-no").onclick = () => fim(false);
+  });
+}
+const buzz = () => { if (store.get("mp_vib") !== "0") navigator.vibrate?.(12); };
+
+/* ---------- medidores ---------- */
+function gauge(el, label) {
+  el.innerHTML = `<svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg>
+    <div class="gv"><b class="num">--</b><small>${label}</small><i class="num"></i></div>`;
+  const fg = el.querySelector(".fg"), b = el.querySelector("b"), sub = el.querySelector("i");
+  return (pct, txt, extra, extraColor) => {
+    const p = Math.max(0, Math.min(100, pct || 0));
+    fg.style.strokeDashoffset = 264 * (1 - p / 100); fg.style.stroke = heat(p);
+    b.textContent = txt; sub.textContent = extra || ""; sub.style.color = extraColor || "var(--mut)";
+  };
+}
+const G = {cpu: gauge($("#g-cpu"), "CPU"), gpu: gauge($("#g-gpu"), "GPU"), ram: gauge($("#g-ram"), "RAM"), disk: gauge($("#g-disk"), "DISCO")};
+
+function spark(cv, series, colors, maxFix) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const max = maxFix || Math.max(1, ...series.flat()) * 1.15;
+  series.forEach((arr, si) => {
+    if (arr.length < 2) return;
+    const step = w / 59, x0 = w - (arr.length - 1) * step;
+    c.beginPath();
+    arr.forEach((v, i) => { const x = x0 + i * step, y = h - 2 - (v / max) * (h - 4); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.strokeStyle = colors[si]; c.lineWidth = 1.6; c.stroke();
+    c.lineTo(w, h); c.lineTo(x0, h); c.closePath();
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, colors[si] + "40"); g.addColorStop(1, colors[si] + "00");
+    c.fillStyle = g; c.fill();
+  });
+}
+
+/* ---------- relógio e clima ---------- */
+function tick() {
+  const d = new Date();
+  $("#time").innerHTML = d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) + `<small>${String(d.getSeconds()).padStart(2,"0")}</small>`;
+  $("#date").textContent = d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"});
+  mediaTick(); claudeTick();
+}
+setInterval(tick, 1000);
+
+const WMO = {0:["☀️","Céu limpo"],1:["🌤️","Poucas nuvens"],2:["⛅","Parcialmente nublado"],3:["☁️","Nublado"],45:["🌫️","Neblina"],48:["🌫️","Neblina"],
+  51:["🌦️","Garoa fraca"],53:["🌦️","Garoa"],55:["🌧️","Garoa forte"],56:["🌧️","Garoa congelante"],57:["🌧️","Garoa congelante"],61:["🌧️","Chuva fraca"],63:["🌧️","Chuva"],65:["🌧️","Chuva forte"],
+  66:["🌨️","Chuva congelante"],67:["🌨️","Chuva congelante"],71:["🌨️","Neve fraca"],73:["🌨️","Neve"],75:["❄️","Neve forte"],77:["🌨️","Granizo fino"],
+  80:["🌦️","Pancadas de chuva"],81:["🌧️","Pancadas de chuva"],82:["⛈️","Pancadas fortes"],85:["🌨️","Pancadas de neve"],86:["❄️","Pancadas de neve"],95:["⛈️","Trovoadas"],96:["⛈️","Trovoadas e granizo"],99:["⛈️","Trovoadas e granizo"]};
+let clima = null;
+async function weather() {
+  if (!clima) return;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${clima.lat}&longitude=${clima.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`;
+    const r = await (await fetch(u)).json(), c = r.current, w = WMO[c.weather_code] || ["🌡️", ""];
+    $("#wx-ic").textContent = w[0];
+    $("#wx-tp").textContent = Math.round(c.temperature_2m) + "°";
+    $("#wx-ds").innerHTML = `<b style="color:var(--tx)">${esc(clima.cidade || "")}</b> · ${w[1]}<br>↑${Math.round(r.daily.temperature_2m_max[0])}° ↓${Math.round(r.daily.temperature_2m_min[0])}° · sensação ${Math.round(c.apparent_temperature)}° · 💧${c.relative_humidity_2m}%`;
+    const now = Date.now(), hs = [];
+    r.hourly.time.forEach((t, i) => { const ts = new Date(t).getTime(); if (ts > now && hs.length < 5 && (hs.length === 0 || ts - hs[hs.length-1].ts >= 3*3600e3)) hs.push({ts, t: r.hourly.temperature_2m[i], c: r.hourly.weather_code[i]}); });
+    $("#wx-h").innerHTML = hs.map(h => `<div>${new Date(h.ts).getHours()}h<b>${(WMO[h.c]||["·"])[0]} ${Math.round(h.t)}°</b></div>`).join("");
+  } catch (e) { $("#wx-ds").textContent = "Clima indisponível (sem internet no celular?)"; }
+}
+setInterval(weather, 15 * 60e3);
+
+/* ---------- conexão ---------- */
+let token = new URLSearchParams(location.search).get("k");
+const convite = new URLSearchParams(location.search).get("c");  // QR code novo: convite de uso único
+const tokenDoQr = !!token;  // veio de um link antigo agora
+if (token) { store.set("mp_k", token); history.replaceState(null, "", location.pathname); } else token = store.get("mp_k");
+if (convite) history.replaceState(null, "", location.pathname);
+let ws, retry = 800, fails = 0, desligado = false;
+function cover(t, p, parear) {
+  $("#cv-t").textContent = t || ""; $("#cv-p").textContent = p || "";
+  $("#cover").classList.toggle("show", !!t);
+  $("#pair").classList.toggle("show", !!parear);
+  if (parear) setTimeout(() => $("#pair-in").focus(), 100);
+}
+function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } toast("Sem conexão com o PC", true); return false; }
+function pedirCodigo(msg) {
+  token = null; try { localStorage.removeItem("mp_k"); } catch (e) {}
+  cover("Conectar ao PC", msg || "Digite o código de 6 números que aparece no PC.", true);
+}
+$("#pair-in").addEventListener("input", e => {
+  const d = e.target.value.replace(/\D/g, "").slice(0, 6);
+  e.target.value = d.length > 3 ? d.slice(0, 3) + " " + d.slice(3) : d;
+  $("#pair-err").textContent = "";
+  if (d.length === 6) { const f = $("#pair"); f.requestSubmit ? f.requestSubmit() : $("#pair-go").click(); }
+});
+$("#pair").addEventListener("submit", async e => {
+  e.preventDefault();
+  const codigo = $("#pair-in").value.replace(/\D/g, "");
+  if (codigo.length !== 6) { $("#pair-err").textContent = "O código tem 6 números."; return; }
+  $("#pair-go").disabled = true; $("#pair-go").textContent = "Conectando…";
+  await pedirAcesso({codigo});
+  $("#pair-go").disabled = false; $("#pair-go").textContent = "Conectar";
+});
+async function pedirAcesso(corpo) {
+  try {
+    const r = await fetch("/parear", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.pedido) { pedirCodigo(); $("#pair-err").textContent = j.erro || "Não deu certo. Tente de novo."; $("#pair-in").select(); return; }
+    cover("Confirme no PC", `Apareceu uma janela no PC. Clique em "Sim" para permitir este aparelho (${j.nome || "celular"}).`, false);
+    const ate = Date.now() + 100e3;
+    while (Date.now() < ate) {
+      await new Promise(r => setTimeout(r, 1500));
+      const e = await fetch("/parear/estado?id=" + encodeURIComponent(j.pedido)).then(r => r.json()).catch(() => ({estado: "esperando"}));
+      if (e.estado === "ok" && e.token) { token = e.token; store.set("mp_k", token); cover(""); connect(); return; }
+      if (e.estado === "negado") { pedirCodigo("O PC não permitiu este aparelho. Se foi engano, peça um código novo no PC."); return; }
+      if (e.estado === "expirou") break;
+    }
+    pedirCodigo("Ninguém confirmou no PC a tempo. Digite um código novo.");
+  } catch (err) { pedirCodigo(); $("#pair-err").textContent = "Não achei o PC. Ele está ligado e no mesmo Wi-Fi?"; }
+}
+function connect() {
+  if (!token && convite && !connect.usouConvite) { connect.usouConvite = true; cover("Conectando…", ""); pedirAcesso({convite}); return; }
+  if (!token) { pedirCodigo(); return; }
+  if (desligado) return;
+  ws = new WebSocket(`ws://${location.host}/ws?k=${encodeURIComponent(token)}`);
+  ws.onopen = () => { retry = 800; fails = 0; desconectadoDesde = 0; $("#conn").classList.remove("show"); cover(""); if (typeof protecao === "function") protecao(); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); (H[m.t] || (() => {}))(m); };
+  ws.onclose = () => {
+    if (ws.authFail || desligado) return;
+    fails++;
+    if (!desconectadoDesde) desconectadoDesde = Date.now();
+    $("#conn").classList.add("show");
+    if (fails >= 5 && !$("#rest").classList.contains("show")) cover("Não estou achando o PC", "Confira se o PainelM está ligado no PC (ícone perto do relógio) e se o celular está no mesmo Wi-Fi. Continuo tentando sozinho…");
+    setTimeout(connect, retry); retry = Math.min(retry * 1.6, 8000);
+  };
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (!ws || ws.readyState > 1)) { retry = 800; connect(); } });
+
+/* ---------- mensagens do PC ---------- */
+let INFO = {}, cpuHist = [], downHist = [], upHist = [];
+const H = {
+  auth(m) {
+    ws.authFail = true;
+    pedirCodigo(m && m.motivo === "removido" ? "Este aparelho foi removido do PainelM. Para usar de novo, digite o código que aparece no PC."
+      : m && m.motivo === "vencido" ? "O acesso \"só desta vez\" acabou. Para usar de novo, digite o código que aparece no PC."
+      : m && m.motivo === "trocada" ? "Todos os aparelhos foram removidos. Digite o novo código que aparece no PC."
+      : tokenDoQr ? "Esse QR code é antigo (a chave do PainelM mudou). Leia o QR que está aparecendo agora no PC ou digite o código de 6 números."
+      : "Digite o código de 6 números que aparece no PC.");
+  },
+  reiniciando() { toast("PainelM atualizado no PC: reconectando…"); setTimeout(() => location.reload(), 4000); },
+  bye() { desligado = true; $("#conn").classList.remove("show"); cover("PainelM desligado", "Para ligar de novo, abra o PainelM no PC (ícone na área de trabalho). Depois é só recarregar esta página."); },
+  ok(m) { toast("✓ " + m.msg); if (ED.saving) fecharEditor(); },
+  pin_pede(m) { pinPendente = m.pendente; pinPerguntar(""); },
+  pin_ok() { SEG.pin_ok = true; pinPendente = null; pinFechar(); },
+  pin_erro(m) {
+    const t = `${m.msg || "PIN errado"}${m.restantes != null && m.restantes < 5 ? ` · restam ${m.restantes} tentativas` : ""}`;
+    if (pinPendente) pinPerguntar(t); else { pinFechar(); toast(t, true); }
+  },
+  macro(m) { renderMacro(m); },
+  atualizacao(m) { renderUp(m); },
+  bordo_lista(m) { renderBordo(m); },
+  bordo_novo(m) {
+    renderBordo({lista: m.lista});
+    if (m.motivo === "salvo por você") { toast("✓ Registro salvo"); return; }
+    $("#alerta-t").textContent = `${m.motivo[0].toUpperCase() + m.motivo.slice(1)} às ${m.hora}`;
+    $("#alerta-g").classList.add("show"); $("#alerta-g").dataset.nome = m.nome;
+    navigator.vibrate?.([200, 100, 200, 100, 400]);
+  },
+  bordo_dados(m) { desenharBordo(m); },
+  erro(m) { if (ED.saving && $("#sheet").classList.contains("show")) { $("#ed-err").textContent = m.msg; ED.saving = false; } else toast("⚠ " + m.msg, true); },
+  programas(m) { PROGS = m.lista || []; $("#ed-busca").style.display = ""; $("#ed-busca").value = ""; mostrarProgs(); $("#ed-busca").focus(); },
+  processos(m) { ABERTOS_PC = m.lista || []; fillApps($("#ed-app").value || (ED.orig && ED.orig.app && (Array.isArray(ED.orig.app) ? ED.orig.app[0] : ED.orig.app)) || ""); },
+  hello(m) {
+    INFO = m.info; clima = m.clima; weather();
+    $("#p-host").textContent = INFO.host + (m.demo ? " · demonstração" : "");
+    $("#h-cpuname").textContent = INFO.cpu;
+    $("#h-cpuinfo").textContent = `${INFO.nucleos} núcleos · ${INFO.threads} threads`;
+    $("#h-sys").innerHTML = [["Nome", INFO.host], ["Sistema", INFO.os], ["Processador", INFO.cpu], ["RAM", bytes(INFO.ram_total, 0)],
+      ...(INFO.gpus || []).map((g, i) => ["Vídeo" + (INFO.gpus.length > 1 ? " " + (i+1) : ""), g])]
+      .map(([k, v]) => `<div class="row"><span class="k">${k}</span><b style="text-align:right">${esc(v)}</b></div>`).join("");
+    ATAL = m.atalhos || []; ALERTA = Object.assign({cpu: 90, gpu: 90, temp: 85}, m.alerta || {});
+    FPS_ON = m.fps_ligado !== false;
+    renderTabs();
+    const atual = (pages[curPage()] || {}).dataset?.name;
+    const ocultas = (m.ocultas || []).map(n => String(n).toLowerCase());
+    $$(".page").forEach(p => p.hidden = !["painel", "ajustes"].includes(p.dataset.name.toLowerCase()) && ocultas.includes(p.dataset.name.toLowerCase()));
+    buildNav();
+    if (atual && pages.some(p => p.dataset.name === atual)) { const i = pages.findIndex(p => p.dataset.name === atual); pager.scrollLeft = pager.clientWidth * i; markNav(); }
+    $("#up-pasta").textContent = m.pasta_recebidos || "";
+    H.controle({ativo: m.controle});
+    tabKey = "";
+    renderAjustes(m);
+    SEG = Object.assign({}, m.seguranca || {}); renderSeg(); if (m.macro) renderMacro(m.macro); if (m.atualizacao) renderUp(m.atualizacao);
+    send({a: "bordo_lista"});
+    (m.avisos || []).forEach(a => toast("⚠ " + a, true));
+    if (m.versao !== VERSAO_PAGINA) avisoVersao(m.versao);
+    if (!store.get("mp_onb")) setTimeout(abrirBoasVindas, 600);
+  },
+  stats(s) {
+    ultimoStats = s;
+    // painel
+    const g0 = (s.gpus || [])[0];
+    G.cpu(s.cpu, nf(s.cpu) + "%", s.cpu_temp != null ? nf(s.cpu_temp) + "°C" : (s.freq ? nf(s.freq/1000, 1) + " GHz" : ""), tcol(s.cpu_temp));
+    if (g0 && g0.uso != null) G.gpu(g0.uso, nf(g0.uso) + "%", g0.temp != null ? nf(g0.temp) + "°C" : "", tcol(g0.temp));
+    else G.gpu(0, "--", "sem dados");
+    alerta("cpu", s.cpu >= ALERTA.cpu || (s.cpu_temp != null && s.cpu_temp >= ALERTA.temp));
+    alerta("gpu", !!g0 && ((g0.uso != null && g0.uso >= ALERTA.gpu) || (g0.temp != null && g0.temp >= ALERTA.temp)));
+    renderFps(s.fps);
+    monJogo(s); monRender();
+    if (s.amd) { const [t, c] = amdMsg(s.amd), st = $("#aj-amd-st"); st.textContent = t; st.style.color = c; }
+    if (s.hwinfo) { const [t, c] = HW_MSG[s.hwinfo.estado] || HW_MSG.desligado, st = $("#aj-hw-st"); st.textContent = t + (s.hwinfo.estado === "ok" && s.hwinfo.n ? ` (${s.hwinfo.n} sensores)` : ""); st.style.color = c; }
+    PROCS = {cpu: s.procs || [], ram: s.procs_ram || []}; renderProcs();
+    ABERTOS = s.abertos || []; renderTabs(true);
+    G.ram(s.ram.pct, nf(s.ram.pct) + "%", bytes(s.ram.usado, 1));
+    const d0 = (s.discos || [])[0];
+    if (d0) G.disk(d0.pct, nf(d0.pct) + "%", d0.nome.replace(/\\$/, ""));
+    cpuHist = (cpuHist.concat(s.cpu)).slice(-60);
+    downHist = downHist.concat(s.rede.down).slice(-60); upHist = upHist.concat(s.rede.up).slice(-60);
+    spark($("#sp-cpu"), [cpuHist], ["#4cc9f0"], 100);
+    spark($("#sp-net"), [downHist, upHist], ["#4ade80", "#a78bfa"]);
+    $("#n-down").textContent = rate(s.rede.down); $("#n-up").textContent = rate(s.rede.up);
+    $("#n-ping").textContent = s.rede.ping != null ? `ping ${s.rede.ping} ms` : "sem internet?";
+    $("#bat-box").innerHTML = s.bateria ? `<div class="row" style="margin-top:6px"><span class="k">${s.bateria.carregando ? "🔌 Na tomada" : "🔋 Bateria"}</span><b class="num">${s.bateria.pct}%${s.bateria.restante && !s.bateria.carregando ? " · " + longdur(s.bateria.restante) : ""}</b></div><div class="bar"><i style="width:${s.bateria.pct}%;background:${s.bateria.pct < 20 ? "var(--rd)" : "var(--gr)"}"></i></div>` : "";
+    // hardware
+    $("#h-cpu").innerHTML = nf(s.cpu) + "<small>%" + (s.freq ? " · " + nf(s.freq/1000, 2) + " GHz" : "") + "</small>";
+    $("#h-cputemp").innerHTML = s.cpu_temp != null ? `<span style="color:${tcol(s.cpu_temp)}">${nf(s.cpu_temp)}°C</span>` : `<span class="hint">—</span>`;
+    const cores = $("#h-cores");
+    if (cores.children.length !== s.cores.length) cores.innerHTML = s.cores.map(() => "<i></i>").join("");
+    s.cores.forEach((v, i) => { const el = cores.children[i]; el.style.height = Math.max(3, v) + "%"; el.style.background = heat(v); });
+    $("#h-ram").textContent = `${bytes(s.ram.usado)} / ${bytes(s.ram.total, 0)}`; bar("#h-ramb", s.ram.pct);
+    $("#h-swap").textContent = `${bytes(s.swap.usado)} / ${bytes(s.swap.total, 0)}`; bar("#h-swapb", s.swap.pct);
+    $("#h-nproc").textContent = s.nproc; $("#h-up").textContent = longdur(s.uptime);
+    $("#h-gpus").innerHTML = (s.gpus && s.gpus.length) ? s.gpus.map(g => `<h3>Placa de vídeo <span>${esc(g.nome)}</span></h3>
+      <div class="split"><div><div class="big num">${nf(g.uso)}<small>%</small></div><div class="hint">uso</div></div>
+      <div style="text-align:right"><div class="big num" style="color:${tcol(g.temp)}">${g.temp != null ? nf(g.temp) + "°C" : "—"}</div><div class="hint">temperatura</div></div></div>
+      ${g.mem_usada != null && g.mem_total ? `<div class="row"><span class="k">Memória de vídeo</span><b class="num">${nf(g.mem_usada/1024,1)} / ${nf(g.mem_total/1024,1)} GB</b></div><div class="bar"><i style="width:${g.mem_usada/g.mem_total*100}%;background:var(--pu)"></i></div>`
+        : g.mem_usada != null ? `<div class="row"><span class="k">Memória de vídeo em uso</span><b class="num">${nf(g.mem_usada/1024,1)} GB</b></div>` : ""}
+      ${g.temp == null ? `<div class="hint">Placa AMD? Confira "Temperatura da placa AMD" em ⚙️ Ajustes.</div>` : ""}
+      <div>${g.watts != null ? `<span class="chip">⚡ ${nf(g.watts)} W</span>` : ""}${g.fan != null ? `<span class="chip">🌀 ${nf(g.fan)}%</span>` : ""}${g.clock != null ? `<span class="chip">⏱ ${nf(g.clock)} MHz</span>` : ""}${g.hotspot != null ? `<span class="chip">🔥 hotspot ${nf(g.hotspot)}°C</span>` : ""}${g.mem_temp != null ? `<span class="chip">🧠 memória ${nf(g.mem_temp)}°C</span>` : ""}${g.fan_rpm != null ? `<span class="chip">🌀 ${nf(g.fan_rpm)} RPM</span>` : ""}</div>`).join("")
+      : `<h3>Placa de vídeo</h3><div class="hint">${esc((INFO.gpus||[]).join(", ") || "")}<br>Placas NVIDIA e AMD mostram uso e temperatura sozinhas. Placa AMD sem dados? Confira "Temperatura da placa AMD" em ⚙️ Ajustes.</div>`;
+    $("#h-io").textContent = s.io ? `ler ${rate(s.io.ler)} · gravar ${rate(s.io.escrever)}` : "";
+    $("#h-disks").innerHTML = (s.discos || []).map(d => `<div class="row"><span class="k">${esc(d.nome)} <span class="hint">${esc(d.fs)}</span></span><b class="num">${bytes(d.usado, 0)} / ${bytes(d.total, 0)}</b></div><div class="bar"><i style="width:${d.pct}%;background:${heat(d.pct)}"></i></div>`).join("");
+    const ico = {temp: "🌡️", fan: "🌀", power: "⚡"};
+    $("#h-sens").innerHTML = (s.sensores && s.sensores.length) ? s.sensores.slice(0, 14).map(x => `<div class="row"><span class="k">${ico[x.g]} ${esc(x.nome)} <span class="hint">${esc((x.hw || "").slice(0, 22))}</span></span><b class="num" style="color:${x.g === "temp" ? tcol(x.v) : "var(--tx)"}">${nf(x.v, x.g === "power" ? 1 : 0)} ${esc(x.un)}</b></div>`).join("")
+      : `<div class="hint">Nenhum sensor de temperatura disponível. A temperatura do processador precisa de programas com driver próprio, que podem chamar a atenção do anti-cheat dos jogos, então o PainelM não usa.</div>`;
+
+  },
+  media(m) { MEDIA = m; MEDIA.at = Date.now(); renderMedia(); },
+  capa(m) {
+    ["#m-art1", "#m-art2"].forEach(id => { const el = $(id); el.style.backgroundImage = m.src ? `url("${m.src}")` : ""; el.textContent = m.src ? "" : "♪"; });
+  },
+  mixer(m) { renderMixer(m); },
+  claude(c) { CLAUDE = c; renderClaude(); },
+  lista_pc(m) { renderListaPc(m); },
+  escolhido(m) {
+    if (!m.valor) { toast("Nada escolhido"); return; }
+    if (m.tipo === "pasta") { ED.pasta = m.valor; $("#ed-pick-p").textContent = m.valor; $$("#ed-pastas button").forEach(x => x.classList.remove("on")); }
+    else { ED.programa = m.valor; $("#ed-pick-a").textContent = m.valor; $("#ed-valor-a").value = ""; }
+    nomeAutomatico(nomeDeCaminho(m.valor)); toast("✓ Escolhido");
+  },
+  pastas_rapidas(m) {
+    $("#ed-pastas").innerHTML = (m.lista || []).map(p => `<button type="button" data-pasta="${esc(p.valor)}" data-nome="${esc(p.nome)}" data-ic="${esc(p.icone)}" class="${p.valor === ED.pasta ? "on" : ""}">${esc(p.icone)} ${esc(p.nome)}</button>`).join("");
+  },
+  teclas_gravadas(m) {
+    ED.gravando = false; $("#ed-gravar").disabled = false; $("#ed-gravar").textContent = "⏺ Gravar de novo";
+    if (!m.combo) { $("#ed-gst").textContent = "Não percebi nenhuma tecla. Toque em Gravar e aperte no teclado do PC."; return; }
+    setCombo(m.combo); buzz();
+    $("#ed-gst").textContent = "✓ Gravado!";
+    if (!$("#ed-nome").value.trim()) nomeAutomatico($("#ed-combo").textContent.slice(0, 30));
+  },
+  controle(m) {
+    CTL = !!m.ativo;
+    $("#ctl-sw").classList.toggle("on", CTL);
+    $(".pc").classList.toggle("off", !CTL);
+    $("#pad").classList.toggle("off", !CTL);
+    $("#padhint").textContent = CTL ? "Deslize para mover · toque = clique · 2 dedos = clique direito / rolar · segure = arrastar" : "Ligue o controle acima";
+    $("#ctl-st").textContent = CTL ? `Ligado. Desliga sozinho depois de 10 min sem uso.` : (m.motivo ? `Desligado (${m.motivo}).` : "Desligado: o celular não mexe no PC.");
+    if (!CTL && document.activeElement === $("#kb")) $("#kb").blur();
+  },
+  clip(m) {
+    const ta = $("#clip"); ta.value = m.texto || "";
+    if (!m.texto) { toast("A área de transferência do PC está vazia"); return; }
+    ta.focus(); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    $("#clip-hint").textContent = ok ? "Copiado no celular também ✓" : "Segure o dedo no texto e escolha \"Copiar\".";
+    toast(ok ? "✓ Copiado do PC" : "Texto do PC recebido");
+  },
+};
+function bar(sel, p, col) { const el = $(sel); el.style.width = Math.min(100, p || 0) + "%"; el.style.background = col || heat(p); }
+
+/* ---------- mídia ---------- */
+let MEDIA = null;
+function renderMedia() {
+  const m = MEDIA || {}, on = m.ativo;
+  [1, 2].forEach(n => {
+    $("#m-tt" + n).textContent = on ? (m.titulo || "Sem título") : "Nada tocando";
+    $("#m-ar" + n).textContent = on ? [m.artista, m.album].filter(Boolean).join(" · ") : "Abra uma música ou vídeo no PC";
+    $("#m-pp" + n).textContent = on && m.tocando ? "⏸" : "▶";
+  });
+  const fontes = m.fontes || [], idx = fontes.findIndex(f => f.id === m.sel);
+  const cont = fontes.length > 1 && idx >= 0 ? ` · ${idx + 1}/${fontes.length}` : "";
+  $("#m-app").textContent = $("#m-app2").textContent = on ? m.app + cont : "";
+  $("#m-sw").classList.toggle("show", fontes.length > 1);
+  $("#m-srcs").innerHTML = fontes.length > 1 ? `<div class="lbl">Tocando no PC (${fontes.length}) · toque para controlar</div>` + fontes.map(f =>
+    `<div class="src ${f.id === m.sel ? "on" : ""}" data-id="${esc(f.id)}"><div class="tx"><div class="ap">${esc(f.app || "?")}</div>
+      <div class="t1">${esc(f.titulo || "Sem título")}</div><div class="t2">${esc(f.artista || "")}</div></div>
+      <button data-pp="${esc(f.id)}" aria-label="${f.tocando ? "Pausar" : "Tocar"} ${esc(f.app || "")}">${f.tocando ? "⏸" : "▶"}</button></div>`).join("") : "";
+  if (!on) H.capa({src: ""});
+  mediaTick();
+}
+function mediaTick() {
+  const m = MEDIA;
+  if (!m || !m.ativo || !m.dur) { $("#m-prog").style.visibility = "hidden"; return; }
+  $("#m-prog").style.visibility = "visible";
+  const pos = Math.min(m.dur, m.pos + (m.tocando ? (Date.now() - m.at) / 1000 : 0));
+  $("#m-pos").textContent = dur(pos); $("#m-dur").textContent = dur(m.dur);
+  $("#m-bar").style.width = (pos / m.dur * 100) + "%";
+}
+$$("[data-m]").forEach(b => b.onclick = () => { buzz(); send({a: "media", cmd: b.dataset.m}); });
+$("#m-sw").onclick = () => { buzz(); send({a: "media_sel", id: "__proxima__"}); };
+$("#m-srcs").onclick = e => {
+  const pp = e.target.closest("[data-pp]");
+  if (pp) { buzz(); send({a: "media", cmd: "play_pause", id: pp.dataset.pp}); return; }
+  const row = e.target.closest(".src");
+  if (row) { buzz(); send({a: "media_sel", id: row.dataset.id}); }
+};
+
+/* ---------- mesa de som ---------- */
+let dragging = null, mixKey = "";
+const AVC = ["#4cc9f0", "#a78bfa", "#4ade80", "#fbbf24", "#f472b6", "#f87171", "#22d3ee", "#c084fc"];
+function avColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; }
+function renderDevs(m) {
+  const draw = (sel, lst) => {
+    const el = $(sel);
+    if (!lst || !lst.length) { el.innerHTML = `<div class="hint">Nenhum dispositivo encontrado.</div>`; return; }
+    el.innerHTML = lst.map(d => `<button class="dev ${d.padrao ? "on" : ""}" data-dev="${esc(d.id)}"><i class="ck"></i><span>${esc(d.nome)}</span></button>`).join("");
+  };
+  if (m.saidas) draw("#d-out", m.saidas);
+  if (m.entradas) draw("#d-in", m.entradas);
+  const cur = (m.saidas || []).find(d => d.padrao);
+  if (cur) $("#qv-sub").textContent = cur.nome;
+}
+let rotaKey = "";
+function renderRotas(m) {
+  const box = $("#rotas"), apps = (m.apps || []).filter(a => a.rota && a.id !== "sons do sistema");
+  if (box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;  // não atrapalha quem está escolhendo
+  const outs = m.saidas || [], ins = m.entradas || [];
+  const key = JSON.stringify([apps.map(a => [a.id, a.saida, a.entrada]), outs.map(d => d.id), ins.map(d => d.id)]);
+  if (key === rotaKey) return;
+  rotaKey = key;
+  if (!apps.length) { box.innerHTML = `<div class="hint">Abra um programa que toque som para ele aparecer aqui.</div>`; return; }
+  const opts = (lst, atual) => `<option value="">Padrão</option>` + lst.map(d => `<option value="${esc(d.id)}"${d.id === atual ? " selected" : ""}>${esc(d.nome)}</option>`).join("")
+    + (atual && !lst.some(d => d.id === atual) ? `<option value="${esc(atual)}" selected>(desconectado)</option>` : "");
+  box.innerHTML = apps.map(a => `<div class="rtp" data-app="${esc(a.id)}">
+    <div class="av" style="background:${avColor(a.nome)}">${esc(a.nome[0].toUpperCase())}</div>
+    <div class="nm">${esc(a.nome)}</div>
+    <div class="sels">
+      <label>🔊<select data-f="saida" aria-label="Saída de som do ${esc(a.nome)}" class="${a.saida ? "esc" : ""}">${opts(outs, a.saida)}</select></label>
+      <label>🎙️<select data-f="entrada" aria-label="Microfone do ${esc(a.nome)}" class="${a.entrada ? "esc" : ""}">${opts(ins, a.entrada)}</select></label>
+    </div></div>`).join("");
+}
+// a saída de cada programa só é consultada no PC enquanto a página Som está aberta
+let rotasPedidas = 0;
+function pedirRotas() {
+  const nome = (pages[curPage()] || {}).dataset?.name;
+  if (nome === "Som" && ws && ws.readyState === 1 && !document.hidden && Date.now() - rotasPedidas > 8000) { rotasPedidas = Date.now(); send({a: "rotas"}); }
+}
+setInterval(pedirRotas, 2000);
+pager.addEventListener("scroll", () => setTimeout(pedirRotas, 400), {passive: true});
+$("#rotas").addEventListener("change", e => {
+  const sel = e.target.closest("select"); if (!sel) return;
+  buzz(); sel.classList.toggle("esc", !!sel.value);
+  send({a: "rota", app: sel.closest(".rtp").dataset.app, fluxo: sel.dataset.f, id: sel.value});
+  sel.blur(); rotaKey = "";
+});
+let PROT = [];
+function renderProt(m) {
+  PROT = m.lista_protegidos || PROT;
+  const abertos = new Set((m.protegidos || []).map(x => x.toLowerCase()));
+  const html = PROT.map(x => `<span class="${abertos.has(x) ? "aberto" : ""}">${abertos.has(x) ? "● " : ""}${esc(x)}<button data-x="${esc(x)}" aria-label="Desproteger ${esc(x)}">✕</button></span>`).join("") || `<span>nenhum</span>`;
+  if ($("#prot").innerHTML !== html) $("#prot").innerHTML = html;
+}
+$("#prot").onclick = async e => {
+  const b = e.target.closest("button[data-x]"); if (!b) return; buzz();
+  if (await confirmar(`Desproteger ${b.dataset.x}?`, "Ele volta a aparecer na mesa de som e o PainelM passa a poder mexer no volume e na saída dele.")) send({a: "som_protegidos", lista: PROT.filter(x => x !== b.dataset.x)});
+};
+$("#prot-add").onclick = () => {
+  buzz();
+  const n = prompt("Nome do programa (como aparece no Gerenciador de Tarefas, ex.: VALORANT.exe):", "");
+  if (n && n.trim()) send({a: "som_protegidos", lista: PROT.concat([n.trim()])});
+};
+function renderMixer(m) {
+  quickVol(m);
+  renderProt(m);
+  renderDevs(m);
+  renderRotas(m);
+  const chans = [];
+  if (m.master) chans.push({id: "master", nome: "Geral", icone: "🔊", ...m.master, cls: "master", ativo: true});
+  if (m.mic) chans.push({id: "mic", nome: "Microfone", icone: "🎙️", ...m.mic, cls: "master", ativo: true});
+  (m.apps || []).forEach(a => chans.push(a));
+  const box = $("#mixer");
+  if (!chans.length) { box.innerHTML = `<div class="hint">Nenhum áudio encontrado.</div>`; mixKey = ""; return; }
+  const key = chans.map(c => c.id).join("|");
+  if (key !== mixKey) {
+    mixKey = key;
+    box.innerHTML = chans.map(c => `<div class="ch ${c.cls || ""}" data-id="${esc(c.id)}">
+      <div class="av" style="background:${c.icone ? "transparent" : avColor(c.nome)}">${c.icone ? c.icone : esc(c.nome[0].toUpperCase())}</div>
+      <div class="nm">${esc(c.nome)}</div>
+      <div class="fader"><div class="fill"></div><div class="val num"></div></div>
+      <button class="mute" aria-label="Mutar ${esc(c.nome)}">🔊</button></div>`).join("");
+    box.querySelectorAll(".ch").forEach(bindChannel);
+  }
+  chans.forEach(c => {
+    const el = box.querySelector(`.ch[data-id="${CSS.escape(c.id)}"]`);
+    if (!el) return;
+    el.classList.toggle("mut", !!c.mudo); el.classList.toggle("idle", !c.ativo);
+    el.dataset.mudo = c.mudo ? 1 : 0;
+    el.querySelector(".mute").textContent = c.mudo ? "🔇" : "🔊";
+    if (dragging !== c.id) setFader(el, c.v);
+  });
+}
+function setFader(el, v) {
+  el.querySelector(".fill").style.height = (v * 100) + "%";
+  el.querySelector(".val").textContent = Math.round(v * 100);
+}
+function bindChannel(el) {
+  const id = el.dataset.id, f = el.querySelector(".fader");
+  let last = 0, pend = null;
+  const val = e => { const r = f.getBoundingClientRect(); return Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); };
+  const push = (v, fim) => {
+    const now = Date.now();
+    if (fim || now - last > 60) { last = now; send({a: "vol", alvo: id, v, fim: !!fim}); pend = null; }
+    else pend = v;
+  };
+  f.addEventListener("pointerdown", e => { dragging = id; f.setPointerCapture(e.pointerId); const v = val(e); setFader(el, v); push(v); });
+  f.addEventListener("pointermove", e => { if (dragging !== id) return; const v = val(e); setFader(el, v); push(v); });
+  const up = e => { if (dragging !== id) return; const v = val(e); setFader(el, v); push(v, true); setTimeout(() => { if (dragging === id) dragging = null; }, 500); };
+  f.addEventListener("pointerup", up); f.addEventListener("pointercancel", up);
+  el.querySelector(".mute").onclick = () => { buzz(); send({a: "vol", alvo: id, mudo: el.dataset.mudo !== "1"}); };
+}
+
+$(".devs").onclick = e => {
+  const b = e.target.closest("[data-dev]"); if (!b || b.classList.contains("on")) return;
+  buzz(); b.parentElement.querySelectorAll(".dev").forEach(x => x.classList.toggle("on", x === b));
+  send({a: "disp", id: b.dataset.dev});
+};
+
+/* ---------- volume rápido (página Painel) ---------- */
+let QV = {v: 0, mudo: false, mic: null}, qvDrag = false;
+function qvShow(v) {
+  $("#qv-val").innerHTML = Math.round(v * 100) + "<small>%</small>";
+  $("#qv-sl .fill").style.width = (v * 100) + "%";
+  $("#qv-sl .knob").style.left = `calc(${v * 100}% + ${v < 0.05 ? 9 : 0}px)`;
+}
+function quickVol(m) {
+  if (!m.master) { $("#qv-sub").textContent = "disponível no Windows"; return; }
+  QV.v = m.master.v; QV.mudo = m.master.mudo; QV.mic = m.mic;
+  $(".vol").classList.toggle("mut", QV.mudo);
+  $("#qv-mute").textContent = QV.mudo ? "🔇" : "🔊";
+  $("#qv-mic").classList.toggle("off", !!(QV.mic && QV.mic.mudo));
+  $("#qv-mic").style.display = QV.mic ? "" : "none";
+  if (!qvDrag) qvShow(QV.v);
+}
+(function () {
+  const sl = $("#qv-sl"); let last = 0;
+  const val = e => { const r = sl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const push = (v, fim) => { const now = Date.now(); if (fim || now - last > 60) { last = now; send({a: "vol", alvo: "master", v, fim: !!fim}); } };
+  sl.addEventListener("pointerdown", e => { qvDrag = true; sl.setPointerCapture(e.pointerId); const v = val(e); qvShow(v); push(v); });
+  sl.addEventListener("pointermove", e => { if (!qvDrag) return; const v = val(e); qvShow(v); push(v); });
+  const up = e => { if (!qvDrag) return; const v = val(e); QV.v = v; qvShow(v); push(v, true); setTimeout(() => qvDrag = false, 500); };
+  sl.addEventListener("pointerup", up); sl.addEventListener("pointercancel", up);
+  $("#qv-mute").onclick = () => { buzz(); send({a: "vol", alvo: "master", mudo: !QV.mudo}); };
+  $("#qv-mic").onclick = () => { buzz(); if (QV.mic) send({a: "vol", alvo: "mic", mudo: !QV.mic.mudo}); };
+  $$("[data-step]").forEach(b => b.onclick = () => {
+    buzz(); const v = Math.max(0, Math.min(1, Math.round((QV.v + +b.dataset.step) * 10) / 10));
+    QV.v = v; qvShow(v); send({a: "vol", alvo: "master", v, fim: true});
+  });
+})();
+
+/* ---------- Claude ---------- */
+let CLAUDE = null;
+function renderClaude() {
+  const c = CLAUDE, box = $("#claude-box");
+  if (!c || !box) return;
+  if (!c.disponivel) { box.innerHTML = `<div class="hint">Não encontrei registros do Claude Code neste PC (pasta .claude). Quando você usar o Claude Code, o uso aparece aqui.</div>`; return; }
+  const s = c.sessao;
+  $("#c-msgs").textContent = s.ativa ? `${s.msgs} respostas na sessão` : "";
+  const lim = c.limite ? `<div class="bar"><i id="c-bar" style="width:${Math.min(100, s.tokens / c.limite * 100)}%;background:${heat(s.tokens / c.limite * 100)}"></i></div><div class="hint">${nf(s.tokens / c.limite * 100)}% do limite que você definiu (${toks(c.limite)})</div>` : "";
+  box.innerHTML = `<div class="split"><div><div class="hint">sessão de 5h</div><div class="big num">${s.ativa ? toks(s.tokens) : "—"}</div></div>
+    <div style="text-align:right"><div class="hint">renova em</div><div class="big num" id="c-reset">${s.ativa ? "" : "livre"}</div></div></div>${lim}
+    <div class="row" style="margin-top:4px"><span class="k">Hoje</span><b class="num">${toks(c.hoje)} tokens</b></div>
+    <div class="row"><span class="k">Últimos 7 dias</span><b class="num">${toks(c.semana)} tokens</b></div>
+    ${s.ativa && s.cache ? `<div class="hint cache">+ ${toks(s.cache)} de cache nesta sessão</div>` : ""}`;
+  claudeTick();
+}
+function claudeTick() {
+  const el = $("#c-reset");
+  if (!el || !CLAUDE || !CLAUDE.sessao || !CLAUDE.sessao.ativa) return;
+  const r = CLAUDE.sessao.fim - Date.now() / 1000;
+  if (r <= 0) { send({a: "claude"}); CLAUDE.sessao.ativa = false; return; }
+  el.textContent = longdur(r).replace(/^0h /, "");
+  el.title = new Date(CLAUDE.sessao.fim * 1000).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+}
+
+/* ---------- alerta, FPS, processos ---------- */
+let ALERTA = {cpu: 90, gpu: 90, temp: 85}, FPS_ON = true, PROCS = {cpu: [], ram: []}, PORD = "cpu";
+const AL = {cpu: 0, gpu: 0};
+function alerta(k, acima) {
+  AL[k] = acima ? AL[k] + 1 : 0;  // precisa de 3 leituras seguidas, para não piscar à toa
+  $("#g-" + k).classList.toggle("alert", AL[k] >= 3);
+}
+function renderFps(f) {
+  const host = INFO.host || "";
+  const box = $("#h-fps");
+  if (!FPS_ON) { $("#h-fpscard").style.display = "none"; return; }
+  if (!f) return;
+  if (f.estado === "ok" && f.fps) {
+    const cor = f.fps >= 100 ? "var(--gr)" : f.fps >= 50 ? "var(--am)" : "var(--rd)";
+    $("#p-host").innerHTML = `<span class="fpsbadge" style="color:${cor}">${esc(f.app || "jogo")} · ${f.fps} FPS</span>`;
+    $("#h-fpsapp").textContent = f.app || "jogo em foco";
+    box.innerHTML = `<div class="split"><div><div class="big num" style="color:${cor}">${f.fps}<small>FPS</small></div><div class="hint">média do último segundo</div></div>
+      <div style="text-align:right"><div class="big num">${f.low ?? "--"}<small>FPS</small></div><div class="hint">1% low</div></div></div>`;
+    return;
+  }
+  $("#p-host").textContent = host;
+  $("#h-fpsapp").textContent = "jogo em foco";
+  const msg = {
+    ok: "Abra um jogo e deixe ele na frente: o FPS aparece aqui e no Painel.",
+    sem_presentmon: "Para ver o FPS, rode o <b>ativar-fps.bat</b> na pasta do PainelM (uma vez só).",
+    sem_permissao: "Falta permissão. Rode o <b>ativar-fps.bat</b> e depois saia e entre de novo na sua conta do Windows.",
+    erro: "O medidor de FPS deu erro. Detalhe: " + esc(f.detalhe || "veja o agent.log"),
+    desligado: "Medidor de FPS disponível só no Windows.",
+  }[f.estado] || "";
+  box.innerHTML = `<div class="hint">${msg}</div>`;
+}
+function renderProcs() {
+  const lst = PROCS[PORD] || [];
+  $("#h-procs").innerHTML = lst.map(p => `<div class="row ${p.protegido ? "prot" : ""}" data-nome="${esc(p.nome)}" data-prot="${p.protegido ? 1 : ""}">
+    <span class="k">${esc(p.nome)}${p.n > 1 ? ` <span class="hint">×${p.n}</span>` : ""}</span>
+    <b class="num">${PORD === "cpu" ? nf(p.cpu, 1) + "%" : bytes(p.mem, 0)} <span class="hint">${PORD === "cpu" ? bytes(p.mem, 0) : nf(p.cpu, 1) + "%"}</span></b></div>`).join("");
+}
+$("#pr-seg").onclick = e => { const b = e.target.closest("[data-o]"); if (!b) return; PORD = b.dataset.o; $$("#pr-seg button").forEach(x => x.classList.toggle("on", x === b)); renderProcs(); };
+$("#h-procs").onclick = async e => {
+  const r = e.target.closest(".row"); if (!r) return;
+  const nome = r.dataset.nome;
+  if (r.dataset.prot) { toast(`${nome} é do sistema: não dá para fechar por aqui`, true); return; }
+  buzz();
+  if (await confirmar(`Fechar ${nome}?`, "O programa vai ser fechado na hora, sem salvar. Use para programas travados.")) send({a: "matar", nome});
+};
+
+/* ---------- abas de atalhos (aparecem quando o programa está aberto) ---------- */
+let ATAL = [], ABERTOS = [], ABA = store.get("mp_aba") || "Geral", tabKey = "", vistos = new Set(), tabsInit = false;
+const prettyApp = a => (a || "").replace(/\.exe$/i, "").replace(/^./, c => c.toUpperCase());
+function abaDe(a) { return a.aba || (a.app ? prettyApp(a.app[0]) : "Geral"); }
+function visivel(a) { return !a.app || a.app.some(x => ABERTOS.includes(x)); }
+function renderTabs(deStats) {
+  const abas = [];
+  ATAL.forEach(a => { const n = abaDe(a); if (visivel(a) && !abas.includes(n)) abas.push(n); });
+  if (abas.includes("Geral")) { abas.splice(abas.indexOf("Geral"), 1); abas.unshift("Geral"); }
+  const ao_vivo = new Set(ATAL.filter(a => a.app && visivel(a)).map(abaDe));
+  // programa acabou de abrir: muda para a aba dele
+  if (tabsInit) ao_vivo.forEach(n => { if (!vistos.has(n)) { ABA = n; setTimeout(() => $(`.subtabs [data-aba="${CSS.escape(n)}"]`)?.classList.add("new"), 50); } });
+  if (deStats) { vistos = ao_vivo; tabsInit = true; }
+  if (!abas.includes(ABA)) ABA = abas[0] || "Geral";
+  const key = abas.join("|") + "#" + ABA + "#" + ATAL.length;
+  if (key === tabKey) return;
+  tabKey = key;
+  $("#subtabs").innerHTML = abas.length > 1 ? abas.map(n => `<button data-aba="${esc(n)}" class="${n === ABA ? "on" : ""}">${ao_vivo.has(n) ? '<i class="live"></i>' : ""}${esc(n)}</button>`).join("") : "";
+  const itens = ATAL.map((a, i) => [a, i]).filter(([a]) => visivel(a) && abaDe(a) === ABA);
+  $("#tiles").innerHTML = itens.map(([a, i]) => `<button class="tile" data-i="${i}"><span class="e">${esc(a.icone)}</span>${esc(a.nome)}</button>`).join("")
+    + `<button class="tile add" id="tile-add"><span class="e">➕</span>Criar atalho</button>`;
+}
+$("#subtabs").onclick = e => { const b = e.target.closest("[data-aba]"); if (!b) return; ABA = b.dataset.aba; store.set("mp_aba", ABA); tabKey = ""; renderTabs(); };
+
+/* ---------- teclado e mouse ---------- */
+let CTL = false;
+$("#ctl-sw").onclick = () => { buzz(); send({a: "controle", ativo: !CTL}); };
+(function touchpad() {
+  const pad = $("#pad"), ptrs = new Map();
+  let acc = {x: 0, y: 0}, scr = 0, t0 = 0, moved = 0, maxP = 0, dragT = null, dragging = false, raf = 0;
+  const sens = () => +$("#sens").value;
+  store.get("mp_sens") && ($("#sens").value = store.get("mp_sens"));
+  $("#sens").onchange = () => store.set("mp_sens", $("#sens").value);
+  const flush = () => {
+    raf = 0;
+    const dx = Math.trunc(acc.x), dy = Math.trunc(acc.y);
+    if (dx || dy) { acc.x -= dx; acc.y -= dy; send({a: "m", dx, dy}); }
+    if (Math.abs(scr) >= 6) { send({a: "mw", dy: Math.round(scr * 4)}); scr = 0; }
+  };
+  const sched = () => { if (!raf) raf = requestAnimationFrame(flush); };
+  pad.addEventListener("pointerdown", e => {
+    if (!CTL) return;
+    pad.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (ptrs.size === 1) {
+      t0 = Date.now(); moved = 0; maxP = 1;
+      dragT = setTimeout(() => { if (moved < 10 && ptrs.size === 1) { dragging = true; buzz(); send({a: "mb", b: "l", acao: "down"}); } }, 450);
+    } else { maxP = Math.max(maxP, ptrs.size); clearTimeout(dragT); }
+  });
+  pad.addEventListener("pointermove", e => {
+    const p = ptrs.get(e.pointerId); if (!p || !CTL) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 10) clearTimeout(dragT);
+    if (ptrs.size === 1) {
+      const k = sens() * (1 + Math.min(Math.hypot(dx, dy), 40) / 14);  // aceleração: rápido vai mais longe
+      acc.x += dx * k; acc.y += dy * k;
+    } else if (ptrs.size === 2) scr += dy / 2;
+    sched();
+  });
+  const up = e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size) return;
+    clearTimeout(dragT);
+    if (dragging) { dragging = false; send({a: "mb", b: "l", acao: "up"}); }
+    else if (Date.now() - t0 < 260 && moved < 12) send({a: "mb", b: maxP >= 2 ? "r" : "l", acao: "click"});
+  };
+  pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
+  $$("[data-mb]").forEach(b => {
+    b.addEventListener("pointerdown", e => { if (!CTL) return; b.setPointerCapture(e.pointerId); b.classList.add("down"); buzz(); send({a: "mb", b: b.dataset.mb, acao: "down"}); });
+    const fim = () => { if (!b.classList.contains("down")) return; b.classList.remove("down"); send({a: "mb", b: b.dataset.mb, acao: "up"}); };
+    b.addEventListener("pointerup", fim); b.addEventListener("pointercancel", fim);
+  });
+})();
+(function teclado() {
+  // O campo guarda um caractere invisível no começo: assim dá para perceber o "apagar" mesmo com o campo vazio.
+  const kb = $("#kb"), S = "\u00a0";
+  let prev = "";
+  const reset = () => { kb.value = S; prev = ""; };
+  reset();
+  kb.addEventListener("focus", () => setTimeout(() => kb.setSelectionRange(kb.value.length, kb.value.length), 0));
+  kb.addEventListener("input", () => {
+    if (!CTL) { reset(); return; }
+    const velho = S + prev, novo = kb.value;
+    let p = 0; while (p < velho.length && p < novo.length && velho[p] === novo[p]) p++;
+    const bs = velho.length - p, ins = novo.slice(p).replace(/\u00a0/g, " ");
+    if (bs || ins) send({a: "tx", bs, texto: ins});
+    if (!novo.startsWith(S)) { kb.value = S + novo; prev = novo; } else prev = novo.slice(1);
+    if (prev.length > 80) reset();
+  });
+  kb.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); if (CTL) send({a: "k", teclas: "enter"}); reset(); }
+  });
+  $("#keys").onclick = e => { const b = e.target.closest("[data-k]"); if (!b || !CTL) return; buzz(); send({a: "k", teclas: b.dataset.k}); };
+})();
+
+/* ---------- enviar: área de transferência e arquivos ---------- */
+$("#clip-send").onclick = () => {
+  const t = $("#clip").value; if (!t) { toast("Escreva ou cole um texto primeiro", true); return; }
+  buzz(); send({a: "clip_set", texto: t});
+};
+$("#clip-get").onclick = () => { buzz(); send({a: "clip_get"}); };
+$("#up-open").onclick = () => { buzz(); send({a: "abrir_recebidos"}); };
+$("#pc-open").onclick = () => { buzz(); send({a: "abrir_pasta_celular"}); };
+const ICO_EXT = [[/\.(jpe?g|png|gif|webp|bmp|heic)$/i, "🖼️"], [/\.(mp4|mov|mkv|webm|avi)$/i, "🎬"], [/\.(mp3|wav|ogg|m4a|flac)$/i, "🎵"],
+  [/\.pdf$/i, "📕"], [/\.(zip|rar|7z)$/i, "🗜️"], [/\.(txt|docx?|odt|rtf|md)$/i, "📝"], [/\.(xlsx?|csv)$/i, "📊"], [/\.apk$/i, "🤖"]];
+const icoArq = n => (ICO_EXT.find(([r]) => r.test(n)) || [0, "📦"])[1];
+function quando(t) {
+  const s = Date.now() / 1000 - t;
+  if (s < 60) return "agora"; if (s < 3600) return `há ${Math.floor(s / 60)} min`; if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
+  return new Date(t * 1000).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"});
+}
+function urlArq(rota, nome, extra) { return `/${rota}?k=${encodeURIComponent(token)}&nome=${encodeURIComponent(nome)}${extra || ""}`; }
+function renderListaPc(m) {
+  const l = m.lista || [];
+  $("#pc-n").textContent = l.length ? `${l.length} arquivo${l.length > 1 ? "s" : ""}` : "";
+  $("#pc-list").innerHTML = l.length ? l.map(f => `<div class="pci">
+      <a class="th" href="${urlArq("baixar", f.nome, "&ver=1")}" target="_blank" aria-label="Ver ${esc(f.nome)}">${f.foto
+        ? `<img src="${urlArq("miniatura", f.nome, "&v=" + Math.round(f.data))}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('🖼️'))">` : icoArq(f.nome)}</a>
+      <div class="tx"><div class="t1">${esc(f.nome)}</div><div class="t2">${bytes(f.tamanho)} · ${quando(f.data)}</div></div>
+      <a class="dl" href="${urlArq("baixar", f.nome)}" download="${esc(f.nome)}">⬇ Baixar</a>
+      <button class="rm" data-rm="${esc(f.nome)}" aria-label="Tirar ${esc(f.nome)} do PC">🗑</button></div>`).join("")
+    : `<div class="vazio">Nada por aqui ainda. Mande algo do PC pelo botão direito → Enviar para → PainelM (celular).</div>`;
+}
+$("#pc-list").onclick = async e => {
+  const rm = e.target.closest("[data-rm]");
+  if (rm) { buzz(); if (await confirmar(`Tirar "${rm.dataset.rm}" do PC?`, "O arquivo vai para a Lixeira do PC (dá para recuperar de lá).")) send({a: "apagar_pc", nome: rm.dataset.rm}); return; }
+  if (e.target.closest(".dl")) { buzz(); toast("⬇ Baixando… fica na pasta Downloads do celular"); }
+};
+$("#up-in").onchange = async () => {
+  const files = [...$("#up-in").files]; $("#up-in").value = "";
+  for (const f of files) await enviarArquivo(f);
+};
+function enviarArquivo(f) {
+  return new Promise(res => {
+    const el = document.createElement("div"); el.className = "up";
+    el.innerHTML = `<div class="row"><span class="k">${esc(f.name)}</span><b class="num">${bytes(f.size)}</b></div><div class="bar"><i></i></div>`;
+    $("#up-list").prepend(el);
+    const bar = el.querySelector("i"), st = el.querySelector("b");
+    const fd = new FormData(); fd.append("f", f, f.name);
+    const x = new XMLHttpRequest();
+    x.open("POST", `/upload?k=${encodeURIComponent(token)}`);
+    x.upload.onprogress = e => { if (e.lengthComputable) bar.style.width = (e.loaded / e.total * 100) + "%"; };
+    x.onload = () => {
+      let r = {}; try { r = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 200 && r.ok) { el.classList.add("done"); bar.style.width = "100%"; st.textContent = "✓ enviado"; toast("✓ " + (r.salvos || [f.name]).join(", ")); }
+      else { el.classList.add("fail"); st.textContent = "falhou"; toast("⚠ " + (r.erro || "falha no envio"), true); }
+      res();
+    };
+    x.onerror = () => { el.classList.add("fail"); st.textContent = "falhou"; toast("⚠ Sem conexão com o PC", true); res(); };
+    x.send(fd);
+  });
+}
+
+/* ---------- nomes acessíveis para botões só com símbolo ---------- */
+[["[data-m=prev]", "Música anterior"], ["[data-m=play_pause]", "Tocar ou pausar"], ["[data-m=next]", "Próxima música"],
+ ["#m-sw", "Trocar a fonte da música"], ["#qv-mute", "Mutar o som do PC"], ["[data-step='-0.1']", "Diminuir o volume"],
+ ["[data-step='0.1']", "Aumentar o volume"], ["#qv-mic", "Mutar o microfone"], ["[data-k=backspace]", "Apagar"],
+ ["[data-k=up]", "Seta para cima"], ["[data-k=down]", "Seta para baixo"], ["[data-k=left]", "Seta para a esquerda"],
+ ["[data-k=right]", "Seta para a direita"], ["[data-k=voldown]", "Abaixar volume"], ["[data-k=volup]", "Aumentar volume"],
+ ["[data-k=volmute]", "Mutar"], ["[data-k=playpause]", "Tocar ou pausar"], ["#ctl-sw", "Ligar ou desligar o teclado e mouse"]]
+  .forEach(([sel, nome]) => $$(sel).forEach(el => el.setAttribute("aria-label", nome)));
+
+/* ---------- versão do PC diferente da página: o programa antigo continua rodando ---------- */
+function avisoVersao(vpc) {
+  if ($("#vaviso")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div id="vaviso" role="alert" style="position:fixed;left:10px;right:10px;top:10px;z-index:50;background:#3a2a10;border:1px solid #a16207;color:#fde68a;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45">
+    <b>Reinicie o PainelM no PC.</b> O programa do PC está na versão ${esc(vpc || "antiga")} e esta tela é da ${VERSAO_PAGINA}, então alguns botões podem não funcionar.<br>
+    No PC: ícone do PainelM perto do relógio → <b>Desligar o PainelM</b>, depois abra o atalho <b>PainelM</b> de novo.
+    <button class="btn" style="margin-top:8px;width:100%" onclick="this.parentElement.remove()">Entendi</button></div>`);
+}
+
+/* ---------- boas-vindas (primeiro uso) ---------- */
+const ONB = [
+  ["👋", "Bem-vindo ao PainelM", "Seu celular agora mostra e controla o PC. Deslize para os lados ou toque nos ícones de baixo para trocar de página."],
+  ["📲", "Deixe sempre à mão", "No Chrome, toque em ⋮ (canto de cima) e em \"Adicionar à tela inicial\". O PainelM vira um ícone, como um app."],
+  ["⚙️", "Do seu jeito", "Em Ajustes você escolhe a cidade do clima, cria atalhos e esconde páginas que não usa. Sem mexer em arquivos."],
+  ["🔒", "Seguro", "Só celulares que digitaram o código conseguem usar. O teclado e o mouse do PC só funcionam quando você liga na página Controle."],
+];
+let onbI = 0;
+function abrirBoasVindas() { onbI = 0; mostrarOnb(); $("#onb").classList.add("show"); }
+function mostrarOnb() {
+  const [e, t, p] = ONB[onbI];
+  $("#onb-e").textContent = e; $("#onb-t").textContent = t; $("#onb-p").textContent = p;
+  $("#onb-dots").innerHTML = ONB.map((_, i) => `<i class="${i === onbI ? "on" : ""}"></i>`).join("");
+  $("#onb-next").textContent = onbI === ONB.length - 1 ? "Começar" : "Próximo";
+  $("#onb-next").focus();
+}
+function fecharOnb() { $("#onb").classList.remove("show"); store.set("mp_onb", "1"); }
+$("#onb-next").onclick = () => { buzz(); if (onbI < ONB.length - 1) { onbI++; mostrarOnb(); } else fecharOnb(); };
+$("#onb-skip").onclick = fecharOnb;
+
+/* ---------- Ajustes ---------- */
+let AJ = {}, LOCAL = false, PROGS = [], ABERTOS_PC = [];
+const PAGS = ["Hardware", "Som", "Atalhos", "Controle", "Enviar"];
+function sw(el, on) { el.classList.toggle("on", !!on); el.setAttribute("aria-pressed", on ? "true" : "false"); }
+function setR(id, v) { $("#aj-" + id).value = v; $("#aj-" + id + "-v").textContent = v + "%"; }
+function salvar(dados, msg) { return send({a: "cfg_set", dados, msg}); }
+function renderAjustes(m) {
+  AJ = m.ajustes || {}; LOCAL = !!m.local;
+  $("#aj-pc").textContent = "conectado a " + ((m.info || {}).host || "PC");
+  $("#aj-ver").textContent = "versão " + (m.versao || "");
+  sw($("#aj-fs"), store.get("mp_fs") !== "0"); sw($("#aj-vib"), store.get("mp_vib") !== "0");
+  sw($("#aj-auto"), m.autostart); sw($("#aj-fps"), AJ.fps !== false); sw($("#aj-amd"), AJ.amd_driver !== false); sw($("#aj-hw"), AJ.hwinfo === true);
+  $("#aj-cid").textContent = (AJ.clima && AJ.clima.cidade) || "";
+  const al = AJ.alerta || {}; setR("acpu", al.cpu || 90); setR("agpu", al.gpu || 90);
+  const oc = AJ.paginas_ocultas || [];
+  $("#aj-pags").innerHTML = PAGS.map(n => `<div class="opt"><div class="t">${ICONES[n]} ${n}</div><button class="switch sm ${oc.includes(n) ? "" : "on"}" data-pag="${n}" aria-label="Mostrar a página ${n}" aria-pressed="${!oc.includes(n)}"><i></i></button></div>`).join("");
+  renderListaAtalhos();
+}
+$("#aj-pags").onclick = e => {
+  const b = e.target.closest("[data-pag]"); if (!b) return; buzz();
+  const oc = new Set(AJ.paginas_ocultas || []);
+  b.classList.contains("on") ? oc.add(b.dataset.pag) : oc.delete(b.dataset.pag);
+  salvar({paginas_ocultas: [...oc]}, b.classList.contains("on") ? `${b.dataset.pag} escondida` : `${b.dataset.pag} de volta`);
+};
+$("#aj-fs").onclick = () => { const on = store.get("mp_fs") === "0"; store.set("mp_fs", on ? "1" : "0"); sw($("#aj-fs"), on); buzz(); };
+$("#aj-vib").onclick = () => { const on = store.get("mp_vib") === "0"; store.set("mp_vib", on ? "1" : "0"); sw($("#aj-vib"), on); buzz(); };
+$("#aj-fsnow").onclick = telaCheia;
+$("#aj-auto").onclick = () => { buzz(); send({a: "autostart", ativo: !$("#aj-auto").classList.contains("on")}); };
+$("#aj-fps").onclick = () => { buzz(); const on = !$("#aj-fps").classList.contains("on"); salvar({fps: on}, on ? "Medidor de FPS ligado" : "Medidor de FPS desligado"); };
+$("#aj-onb").onclick = abrirBoasVindas;
+$("#aj-hw").onclick = () => { buzz(); const on = !$("#aj-hw").classList.contains("on"); salvar({hwinfo: on}, on ? "Lendo o HWiNFO" : "Leitura do HWiNFO desligada"); };
+const HW_MSG = {
+  desligado: ["Opcional. Temperatura do processador e outros sensores, lidos do HWiNFO aberto (veja o guia).", ""],
+  ok: ["✓ Funcionando: lendo o HWiNFO.", "var(--gr)"],
+  fechado: ["⚠ Não achei o HWiNFO. Abra o HWiNFO (Sensors-only) com \"Shared Memory Support\" marcado em Settings.", "var(--am)"],
+  parado: ["⚠ O HWiNFO parou de compartilhar (na versão grátis isso acontece depois de 12 h). No HWiNFO: Settings → marque \"Shared Memory Support\" de novo.", "var(--am)"],
+};
+$("#aj-amd").onclick = () => { buzz(); const on = !$("#aj-amd").classList.contains("on"); salvar({amd_driver: on}, on ? "Lendo a placa AMD" : "Leitura da placa AMD desligada"); };
+function amdMsg(a) {
+  return ({
+    desligado: ["Desligado.", ""], iniciando: ["Procurando a placa AMD…", ""],
+    ok: [`✓ Funcionando${a.nome ? ": " + a.nome : ""}.`, "var(--gr)"],
+    sem_amd: ["Nenhuma placa AMD neste PC.", ""],
+    sem_suporte: ["Sua placa AMD não informa temperatura por este caminho.", "var(--am)"],
+    erro: [`⚠ Não consegui ler o driver${a.detalhe ? " (" + a.detalhe + ")" : ""}. Tento de novo sozinho.`, "var(--am)"],
+  })[a.estado] || ["Lida direto do driver da AMD, sem instalar nada.", ""];
+}
+$("#aj-guia").onclick = () => window.open("/guia", "_blank");
+
+$("#aj-off").onclick = async () => { if (await confirmar("Desligar o PainelM?", "O painel para de funcionar até você abrir o PainelM de novo no PC.")) send({a: "desligar_painel"}); };
+["acpu", "agpu"].forEach(id => {
+  $("#aj-" + id).oninput = e => $("#aj-" + id + "-v").textContent = e.target.value + "%";
+  $("#aj-" + id).onchange = () => salvar({alerta: {cpu: +$("#aj-acpu").value, gpu: +$("#aj-agpu").value, temp: (AJ.alerta || {}).temp || 85}}, "Alerta ajustado");
+});
+async function buscarCidade() {
+  const q = $("#aj-city").value.trim(); if (q.length < 2) return;
+  $("#aj-cres").innerHTML = `<div class="hint">Procurando…</div>`;
+  try {
+    const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=pt&format=json`)).json();
+    const l = r.results || [];
+    $("#aj-cres").innerHTML = l.length ? l.map((c, i) => `<button class="btn" data-ci="${i}">📍 ${esc(c.name)}<span class="hint"> · ${esc([c.admin1, c.country].filter(Boolean).join(", "))}</span></button>`).join("")
+      : `<div class="hint">Não achei. Tente só o nome da cidade, sem estado.</div>`;
+    $("#aj-cres").onclick = e => {
+      const b = e.target.closest("[data-ci]"); if (!b) return; const c = l[+b.dataset.ci];
+      salvar({clima: {cidade: c.name, lat: c.latitude, lon: c.longitude}}, `Clima de ${c.name}`);
+      $("#aj-cres").innerHTML = ""; $("#aj-city").value = "";
+    };
+  } catch (e) { $("#aj-cres").innerHTML = `<div class="hint">Sem internet no celular para procurar a cidade.</div>`; }
+}
+$("#aj-cbusca").onclick = buscarCidade;
+$("#aj-city").addEventListener("keydown", e => { if (e.key === "Enter") buscarCidade(); });
+
+/* lista de atalhos e editor */
+const MODS = ["ctrl", "shift", "alt", "win", "rctrl", "ralt"];
+const NOMES_TECLA = {ctrl: "Ctrl", shift: "Shift", alt: "Alt", win: "Win", rctrl: "Ctrl direito", ralt: "Alt direito", lctrl: "Ctrl esquerdo", lalt: "Alt esquerdo"};
+const ICOS = ["⚡", "🎮", "💬", "🎵", "🌐", "📁", "🎙️", "🎧", "📸", "🛑", "🔇", "📺", "🕹️", "💻", "⭐", "🧹"];
+function descAtalho(a) {
+  const app = a.app ? ` · só com ${prettyApp(Array.isArray(a.app) ? a.app[0] : a.app)} aberto` : "";
+  if (a.tipo === "teclas") return "Teclas: " + a.valor.split("+").map(k => NOMES_TECLA[k] || k.toUpperCase()).join(" + ") + app;
+  if (a.tipo === "comando") return "Comando do Windows" + app;
+  return "Abre: " + (a.valor.split(/[\\/]/).pop() || a.valor) + app;
+}
+function renderListaAtalhos() {
+  const l = AJ.atalhos || [];
+  $("#aj-atal").innerHTML = l.length ? l.map((a, i) => `<div class="aitem"><span class="e" aria-hidden="true">${esc(a.icone || "⚡")}</span>
+    <div class="tx"><div class="t1">${esc(a.nome)}</div><div class="t2">${esc(descAtalho(a))}</div></div>
+    <button data-up="${i}" aria-label="Subir ${esc(a.nome)}" ${i === 0 ? "disabled" : ""}>↑</button>
+    <button data-ed="${i}" aria-label="Editar ${esc(a.nome)}">✏️</button></div>`).join("") : `<div class="hint">Nenhum atalho ainda. Toque em "Novo atalho".</div>`;
+}
+$("#aj-atal").onclick = e => {
+  const up = e.target.closest("[data-up]"), ed = e.target.closest("[data-ed]");
+  if (up) { const i = +up.dataset.up, l = [...AJ.atalhos]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; buzz(); salvar({atalhos: l}, "Ordem salva"); }
+  if (ed) abrirEditor(+ed.dataset.ed);
+};
+$("#aj-add").onclick = () => abrirEditor(-1);
+$("#aj-edpc").onclick = () => { buzz(); send({a: "abrir_editor_pc"}); };
+$("#ed-pc").onclick = () => { buzz(); send({a: "abrir_editor_pc"}); fecharEditor(); };
+let ED = {};
+const MODOS = {programa: ["🎮", "abrir", "Abrir programa ou jogo"], pasta: ["📁", "abrir", "Abrir uma pasta"],
+  teclas: ["⌨️", "teclas", "Apertar teclas"], comando: ["🧩", "comando", "Comando do Windows"]};
+const ehPasta = v => /[\\/]$/.test(v) || (!/^[a-z]+:\/\//i.test(v) && !/:$/.test(v) && !/\.[a-z0-9]{1,5}$/i.test(v.split(/[\\/]/).pop() || ""));
+const nomeDeCaminho = v => (v.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || v).replace(/\.(lnk|url|exe|bat|cmd)$/i, "").slice(0, 30);
+function modoDe(a) { return a.tipo === "teclas" ? "teclas" : a.tipo === "comando" ? "comando" : ehPasta(a.valor || "") ? "pasta" : "programa"; }
+function mostrarCampos(modo) {
+  ED.modo = modo; ED.tipo = MODOS[modo][1];
+  $("#ed-escolha").style.display = "none"; $("#ed-campos").style.display = "";
+  $("#ed-voltar").style.display = ED.i < 0 ? "" : "none";
+  $("#ed-t").textContent = (ED.i < 0 ? "Criar: " : "Editar: ") + MODOS[modo][2].toLowerCase();
+  ["abrir", "pasta", "teclas", "comando"].forEach(k => $("#ed-" + k).style.display = "none");
+  $("#ed-" + (modo === "programa" ? "abrir" : modo)).style.display = "";
+  if (!$("#ed-ico").value || $("#ed-ico").value === "⚡" || Object.values(MODOS).some(m => m[0] === $("#ed-ico").value)) $("#ed-ico").value = MODOS[modo][0];
+  $("#ed-proc").textContent = LOCAL ? "📂 Procurar no PC" : "📂 Procurar no PC (abre no PC)";
+  $("#ed-procp").textContent = LOCAL ? "📂 Escolher outra pasta" : "📂 Escolher outra pasta (abre no PC)";
+  if (modo === "pasta") send({a: "pastas_rapidas"});
+  setTimeout(() => (modo === "teclas" ? $("#ed-gravar") : modo === "comando" ? $("#ed-valor-c") : $(modo === "pasta" ? "#ed-procp" : "#ed-lista")).focus(), 60);
+}
+function comboAtual() {
+  const t = $("#ed-tecla").value.trim().toLowerCase().replace(/\s+/g, "");
+  return [...MODS.filter(m => ED.mods.has(m)), ...(t ? [t] : [])].join("+");
+}
+function syncMods() {
+  $$("#ed-mods button").forEach(b => b.classList.toggle("on", ED.mods.has(b.dataset.m)));
+  const c = comboAtual();
+  $("#ed-combo").textContent = c ? c.split("+").map(k => NOMES_TECLA[k] || k.toUpperCase()).join(" + ") : "—";
+}
+function setCombo(combo) {
+  ED.mods = new Set(); let tecla = "";
+  (combo || "").toLowerCase().split("+").filter(Boolean).forEach(k => MODS.includes(k) ? ED.mods.add(k) : (tecla = tecla ? tecla : k));
+  $("#ed-tecla").value = tecla; syncMods();
+}
+function fillApps(sel) {
+  const lista = [...new Set([...(sel ? [sel] : []), ...ABERTOS_PC])];
+  $("#ed-app").innerHTML = lista.length ? lista.map(n => `<option value="${esc(n)}" ${n === sel ? "selected" : ""}>${esc(prettyApp(n))} (${esc(n)})</option>`).join("")
+    : `<option value="">Abra o programa no PC e toque de novo</option>`;
+}
+function abrirEditor(i, preApp) {
+  const a = i >= 0 ? AJ.atalhos[i] : {nome: "", icone: "", tipo: "abrir", valor: ""};
+  ED = {i, orig: a, mods: new Set(), saving: false, pasta: "", nomeAuto: true};
+  $("#ed-nome").value = a.nome; $("#ed-ico").value = a.icone || "";
+  $("#ed-icos").innerHTML = ICOS.map(c => `<button type="button" data-ic="${c}" aria-label="Ícone ${c}">${c}</button>`).join("");
+  $("#ed-valor-a").value = a.tipo === "abrir" && /^[a-z]+:\/\//i.test(a.valor) ? a.valor : "";
+  $("#ed-pick-a").textContent = a.tipo === "abrir" && !/^[a-z]+:\/\//i.test(a.valor) && !ehPasta(a.valor) ? a.valor : "";
+  ED.programa = $("#ed-pick-a").textContent;
+  ED.pasta = a.tipo === "abrir" && ehPasta(a.valor) ? a.valor : ""; $("#ed-pick-p").textContent = ED.pasta;
+  $("#ed-valor-c").value = a.tipo === "comando" ? a.valor : ""; $("#ed-valor-c").disabled = !LOCAL;
+  setCombo(a.tipo === "teclas" ? a.valor : ""); $("#ed-gst").textContent = "";
+  $("#ed-plist").innerHTML = ""; $("#ed-busca").style.display = "none";
+  const app = preApp || (a.app ? (Array.isArray(a.app) ? a.app[0] : a.app) : "");
+  ED.appLista = Array.isArray(a.app) ? a.app : null;
+  sw($("#ed-appsw"), !!app); $("#ed-appbox").style.display = app ? "" : "none"; fillApps(app);
+  $("#ed-aba").value = a.aba || (preApp ? prettyApp(preApp) : "");
+  $("#ed-mais").open = !!app;
+  $("#ed-del").style.display = i >= 0 ? "" : "none";
+  $("#ed-err").textContent = "";
+  $("#ed-cmd").style.display = LOCAL ? "" : "none";
+  $("#sheet").classList.add("show");
+  if (i >= 0) mostrarCampos(modoDe(a));
+  else { $("#ed-t").textContent = "Criar atalho"; $("#ed-escolha").style.display = ""; $("#ed-campos").style.display = "none"; setTimeout(() => $(".bigc").focus(), 60); }
+}
+function fecharEditor() { $("#sheet").classList.remove("show"); ED.saving = false; }
+function nomeAutomatico(n) { if (ED.nomeAuto || !$("#ed-nome").value.trim()) { $("#ed-nome").value = n; ED.nomeAuto = true; } }
+$("#ed-nome").addEventListener("input", () => ED.nomeAuto = false);
+$("#ed-escolha").onclick = e => { const b = e.target.closest("[data-modo]"); if (b) { buzz(); mostrarCampos(b.dataset.modo); } };
+$("#ed-voltar").onclick = () => { $("#ed-escolha").style.display = ""; $("#ed-campos").style.display = "none"; $("#ed-t").textContent = "Criar atalho"; };
+$("#ed-cancel0").onclick = () => fecharEditor();
+$("#ed-icos").onclick = e => { const b = e.target.closest("[data-ic]"); if (b) $("#ed-ico").value = b.dataset.ic; };
+$("#ed-mods").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; ED.mods.has(b.dataset.m) ? ED.mods.delete(b.dataset.m) : ED.mods.add(b.dataset.m); syncMods(); };
+$("#ed-tecla").oninput = syncMods;
+$("#ed-appsw").onclick = () => {
+  const on = !$("#ed-appsw").classList.contains("on"); sw($("#ed-appsw"), on);
+  $("#ed-appbox").style.display = on ? "" : "none";
+  if (on) send({a: "processos"});
+};
+// programa: lista do Iniciar ou janela do Windows
+$("#ed-lista").onclick = () => { send({a: "programas"}); $("#ed-plist").innerHTML = `<div class="hint">Carregando programas do PC…</div>`; };
+$("#ed-proc").onclick = () => { buzz(); if (send({a: "escolher_arquivo"})) toast(LOCAL ? "Escolha na janela que abriu" : "Abri uma janela no PC: escolha lá"); };
+function mostrarProgs() {
+  const q = $("#ed-busca").value.trim().toLowerCase();
+  const l = PROGS.filter(p => !q || p.nome.toLowerCase().includes(q) || (p.grupo || "").toLowerCase().includes(q)).slice(0, 80);
+  $("#ed-plist").innerHTML = l.length ? l.map(p => `<button type="button" data-pv="${esc(p.valor)}" data-pn="${esc(p.nome)}">${esc(p.nome)}${p.grupo ? `<small>${esc(p.grupo)}</small>` : ""}</button>`).join("") : `<div class="hint">Nada encontrado. Tente "Procurar no PC".</div>`;
+}
+$("#ed-busca").oninput = mostrarProgs;
+$("#ed-plist").onclick = e => {
+  const b = e.target.closest("[data-pv]"); if (!b) return;
+  ED.programa = b.dataset.pv; $("#ed-pick-a").textContent = b.dataset.pn; $("#ed-valor-a").value = "";
+  nomeAutomatico(b.dataset.pn.slice(0, 30));
+  $("#ed-plist").innerHTML = ""; $("#ed-busca").style.display = "none";
+};
+// pasta: atalhos rápidos ou janela do Windows
+$("#ed-procp").onclick = () => { buzz(); if (send({a: "escolher_pasta"})) toast(LOCAL ? "Escolha na janela que abriu" : "Abri uma janela no PC: escolha lá"); };
+$("#ed-pastas").onclick = e => {
+  const b = e.target.closest("[data-pasta]"); if (!b) return;
+  ED.pasta = b.dataset.pasta; $("#ed-pick-p").textContent = b.dataset.pasta;
+  $$("#ed-pastas button").forEach(x => x.classList.toggle("on", x === b));
+  nomeAutomatico(b.dataset.nome); if (!$("#ed-ico").value || $("#ed-ico").value === "📁") $("#ed-ico").value = b.dataset.ic || "📁";
+};
+// teclas: gravar apertando no teclado do PC
+$("#ed-gravar").onclick = () => {
+  if (!send({a: "gravar_teclas"})) return;
+  buzz(); ED.gravando = true;
+  $("#ed-gravar").disabled = true; $("#ed-gravar").textContent = "⏺ Gravando… aperte agora no teclado do PC";
+  $("#ed-gst").textContent = "Aperte as teclas juntas (ex.: Ctrl + Shift + M) e solte. Você tem 10 segundos.";
+};
+function montarAtalho() {
+  const t = ED.tipo, a = {...ED.orig, nome: $("#ed-nome").value.trim(), icone: $("#ed-ico").value.trim() || MODOS[ED.modo][0], tipo: t};
+  a.valor = ED.modo === "programa" ? ($("#ed-valor-a").value.trim() || ED.programa || "")
+    : ED.modo === "pasta" ? ED.pasta : t === "teclas" ? comboAtual() : $("#ed-valor-c").value.trim();
+  if (a.valor !== ED.orig.valor || t !== ED.orig.tipo) { delete a.args; delete a.mostrar_janela; }
+  if ($("#ed-appsw").classList.contains("on") && $("#ed-app").value) {
+    const sel = $("#ed-app").value;
+    a.app = ED.appLista && ED.appLista.includes(sel) ? ED.appLista : sel;
+    a.aba = $("#ed-aba").value.trim() || prettyApp(sel);
+  } else { delete a.app; delete a.aba; }
+  if (!a.valor) return [null, {programa: "Escolha um programa (lista ou Procurar no PC) ou digite um site.", pasta: "Escolha uma pasta.", teclas: "Grave ou escolha as teclas.", comando: "Digite o comando."}[ED.modo]];
+  if (!a.nome) a.nome = ED.modo === "teclas" ? $("#ed-combo").textContent.slice(0, 30) : nomeDeCaminho(a.valor);
+  return [a, ""];
+}
+$("#ed-save").onclick = () => {
+  const [a, err] = montarAtalho(); $("#ed-err").textContent = err; if (!a) return;
+  const l = [...(AJ.atalhos || [])]; ED.i >= 0 ? (l[ED.i] = a) : l.push(a);
+  ED.saving = true; salvar({atalhos: l}, ED.i >= 0 ? "Atalho salvo" : `Atalho "${a.nome}" criado`);
+};
+$("#ed-test").onclick = () => { const [a, err] = montarAtalho(); $("#ed-err").textContent = err; if (a) send({a: "testar_atalho", atalho: a}); };
+$("#ed-del").onclick = async () => {
+  if (!(await confirmar(`Excluir "${ED.orig.nome}"?`, "O botão some do painel."))) return;
+  const l = [...AJ.atalhos]; l.splice(ED.i, 1); ED.saving = true; salvar({atalhos: l}, "Atalho excluído");
+};
+$("#ed-cancel").onclick = fecharEditor;
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") fecharEditor(); });
+
+/* ---------- proteção da tela (configuração guardada neste celular) ---------- */
+const PT_PADRAO = {mov: true, noite: true, de: 23, ate: 7, sair: 15, off: true};
+let PT = Object.assign({}, PT_PADRAO);
+try { Object.assign(PT, JSON.parse(store.get("mp_prot") || "{}")); } catch (e) {}
+const salvarPT = () => store.set("mp_prot", JSON.stringify(PT));
+const horas = Array.from({length: 24}, (_, h) => `<option value="${h}">${String(h).padStart(2, "0")}h</option>`).join("");
+$("#pt-de").innerHTML = horas; $("#pt-ate").innerHTML = horas;
+function renderPT() {
+  sw($("#pt-mov"), PT.mov); sw($("#pt-noite"), PT.noite); sw($("#pt-off"), PT.off);
+  $("#pt-de").value = PT.de; $("#pt-ate").value = PT.ate; $("#pt-sair").value = PT.sair;
+}
+renderPT();
+[["pt-mov", "mov"], ["pt-noite", "noite"], ["pt-off", "off"]].forEach(([id, k]) => $("#" + id).onclick = () => { buzz(); PT[k] = !PT[k]; salvarPT(); renderPT(); protecao(); });
+[["pt-de", "de"], ["pt-ate", "ate"], ["pt-sair", "sair"]].forEach(([id, k]) => $("#" + id).onchange = e => { PT[k] = +e.target.value; salvarPT(); protecao(); });
+
+// 1) mover de leve: muda de posição a cada 2 minutos, devagar
+const DESLOC = [[0, 0], [2, 1], [-1, 2], [-2, -1], [1, -2], [3, 0], [-3, 1], [0, 3], [2, -3], [-2, 2]];
+let deslocI = 0;
+function moverTela() {
+  deslocI = PT.mov ? (deslocI + 1) % DESLOC.length : 0;
+  const [x, y] = DESLOC[deslocI];
+  pager.style.transform = x || y ? `translate(${x}px,${y}px)` : "";
+  $("#nav").style.transform = x || y ? `translateX(${x}px)` : "";
+  $("#mon-g").style.transform = x || y ? `translate(${x * 2}px,${y * 2}px)` : "";
+}
+setInterval(moverTela, 120000);
+
+// 2) escurecer à noite (um toque clareia por 2 minutos)
+let clarearAte = 0;
+function ehNoite() {
+  const h = new Date().getHours();
+  return PT.de === PT.ate ? false : PT.de < PT.ate ? h >= PT.de && h < PT.ate : h >= PT.de || h < PT.ate;
+}
+document.addEventListener("pointerdown", () => { if ($("#dim").classList.contains("on")) { clarearAte = Date.now() + 120000; protecao(); } }, {capture: true});
+
+// 3) descanso: quando você sai do PC, ou quando o PC desliga/dorme
+let ultimoStats = null, desconectadoDesde = 0, adiarAte = 0, restTimer = 0, restForcado = false;
+function pcOcupado(s) {
+  const g = (s.gpus || [])[0];
+  return (s.fps && s.fps.fps) || (g && g.uso > 25) || (MEDIA && MEDIA.ativo && MEDIA.tocando) || s.cpu > 60;
+}
+function querDescansar() {
+  if (restForcado) return "teste";
+  if (Date.now() < adiarAte) return null;
+  if (PT.off && desconectadoDesde && Date.now() - desconectadoDesde > 60000) return "pc";
+  const s = ultimoStats;
+  if (PT.sair && s && s.ocioso >= PT.sair * 60 && !pcOcupado(s) && !CTL) return "saiu";
+  return null;
+}
+function moverRelogio() {
+  const c = $("#rest-c");
+  c.style.left = (20 + Math.random() * 60) + "%"; c.style.top = (20 + Math.random() * 60) + "%";
+}
+function protecao() {
+  $("#dim").classList.toggle("on", PT.noite && ehNoite() && Date.now() > clarearAte);
+  const motivo = querDescansar(), r = $("#rest");
+  if (motivo && !r.classList.contains("show")) {
+    r.classList.add("show"); moverRelogio(); clearInterval(restTimer); restTimer = setInterval(moverRelogio, 30000);
+    if (motivo === "pc") cover("");  // em vez do aviso parado, o descanso
+  } else if (!motivo && r.classList.contains("show")) { r.classList.remove("show"); clearInterval(restTimer); }
+  if (r.classList.contains("show")) {
+    const d = new Date();
+    $("#rest-t").textContent = d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+    $("#rest-d").textContent = motivo === "pc" ? "PC desligado ou dormindo · tentando reconectar" : d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"});
+  }
+}
+setInterval(protecao, 5000);
+$("#rest").onclick = () => { restForcado = false; adiarAte = Date.now() + 5 * 60000; $("#rest").classList.remove("show"); clearInterval(restTimer); if (desconectadoDesde && Date.now() - desconectadoDesde > 60000) $("#conn").classList.add("show"); };
+$("#pt-test").onclick = () => { restForcado = true; adiarAte = 0; protecao(); };
+
+/* ---------- atalhos e energia ---------- */
+$("#tiles").onclick = e => {
+  if (e.target.closest("#tile-add")) {
+    buzz(); const daAba = ATAL.find(a => a.app && abaDe(a) === ABA);
+    abrirEditor(-1, daAba ? daAba.app[0] : ""); return;
+  }
+  const t = e.target.closest(".tile"); if (!t) return;
+  buzz(); if (send({a: "atalho", i: +t.dataset.i})) { t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 350); }
+};
+const PWR = {sleep: ["Suspender o PC?", "O PC vai entrar em suspensão e o painel vai desconectar."],
+  restart: ["Reiniciar o PC?", "Programas abertos serão fechados. Salve seu trabalho antes."],
+  shutdown: ["Desligar o PC?", "Programas abertos serão fechados. Salve seu trabalho antes."]};
+$$("[data-p]").forEach(b => b.onclick = async () => {
+  const c = b.dataset.p; buzz();
+  if (PWR[c] && !(await confirmar(...PWR[c]))) return;
+  send({a: "energia", cmd: c});
+});
+
+
+/* ---------- modo monitor (tela limpa; escolhas guardadas neste celular) ---------- */
+const MON_ITENS = {
+  fps:      {n: "FPS", d: "precisa do medidor de FPS", f: s => { const f = s.fps; if (!f || f.estado !== "ok" || !f.fps) return null;
+              return {v: f.fps, sub: f.low != null ? `1% low ${f.low}` : (f.app || ""), cor: f.fps >= 100 ? "var(--gr)" : f.fps >= 50 ? "var(--am)" : "var(--rd)"}; }},
+  cpu:      {n: "CPU", d: "uso do processador", f: s => ({v: nf(s.cpu), u: "%", cor: s.cpu >= ALERTA.cpu ? "var(--rd)" : ""})},
+  cpu_temp: {n: "CPU °C", d: "temperatura do processador", f: s => s.cpu_temp == null ? null : {v: nf(s.cpu_temp), u: "°C", cor: tcol(s.cpu_temp)}},
+  gpu:      {n: "GPU", d: "uso da placa de vídeo", f: s => { const g = (s.gpus || [])[0]; return !g || g.uso == null ? null : {v: nf(g.uso), u: "%", cor: g.uso >= ALERTA.gpu ? "var(--rd)" : ""}; }},
+  gpu_temp: {n: "GPU °C", d: "temperatura da placa de vídeo", f: s => { const g = (s.gpus || [])[0]; return !g || g.temp == null ? null : {v: nf(g.temp), u: "°C", cor: tcol(g.temp)}; }},
+  hotspot:  {n: "Hotspot", d: "ponto mais quente da GPU", f: s => { const g = (s.gpus || [])[0]; return !g || g.hotspot == null ? null : {v: nf(g.hotspot), u: "°C", cor: tcol(g.hotspot - 15)}; }},
+  gpu_w:    {n: "GPU W", d: "consumo da placa de vídeo", f: s => { const g = (s.gpus || [])[0]; return !g || g.watts == null ? null : {v: nf(g.watts), u: "W"}; }},
+  vram:     {n: "VRAM", d: "memória da placa de vídeo", f: s => { const g = (s.gpus || [])[0]; return !g || g.mem_usada == null ? null : {v: nf(g.mem_usada / 1024, 1), u: "GB", sub: g.mem_total ? `de ${nf(g.mem_total / 1024, 0)} GB` : ""}; }},
+  ram:      {n: "RAM", d: "memória do PC", f: s => ({v: nf(s.ram.pct), u: "%", sub: bytes(s.ram.usado, 1), cor: s.ram.pct >= 90 ? "var(--rd)" : ""})},
+  ping:     {n: "Ping", d: "internet do PC", f: s => s.rede.ping == null ? null : {v: s.rede.ping, u: "ms", cor: s.rede.ping >= 100 ? "var(--rd)" : s.rede.ping >= 50 ? "var(--am)" : ""}},
+  down:     {n: "Download", d: "baixando agora", f: s => ({txt: rate(s.rede.down)})},
+  up:       {n: "Upload", d: "enviando agora", f: s => ({txt: rate(s.rede.up)})},
+  hora:     {n: "Hora", d: "relógio", f: () => ({v: new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})})},
+  musica:   {n: "Tocando", d: "música atual", f: () => MEDIA && MEDIA.ativo && MEDIA.titulo ? {txt: MEDIA.titulo, sub: MEDIA.artista || ""} : null},
+};
+const MON_PADRAO = {itens: ["fps", "cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "ping", "hora"], auto: false};
+let MON = JSON.parse(JSON.stringify(MON_PADRAO));
+try { const x = JSON.parse(store.get("mp_mon") || "null"); if (x && Array.isArray(x.itens)) MON = {itens: x.itens.filter(k => MON_ITENS[k]), auto: !!x.auto}; } catch (e) {}
+const salvarMON = () => store.set("mp_mon", JSON.stringify(MON));
+let monAberto = false, monAuto = false, monFechadoNoJogo = false, monSemJogo = 0, monCalmo = null;
+
+function monLayout() {
+  const n = Math.max(1, MON.itens.length), deitado = innerWidth > innerHeight;
+  const cols = deitado ? (n <= 2 ? n : n <= 6 ? 3 : 4) : (n <= 3 ? 1 : 2);
+  const rows = Math.ceil(n / cols);
+  const cw = (innerWidth - 20) / cols, ch = (innerHeight - 20) / rows;
+  const g = $("#mon-g");
+  g.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  g.style.setProperty("--fs", Math.max(22, Math.min(cw * 0.32, ch * 0.42)) + "px");
+}
+function monRender() {
+  if (!monAberto) return;
+  const g = $("#mon-g"), s = ultimoStats;
+  if (g.children.length !== MON.itens.length || g.dataset.k !== MON.itens.join()) {
+    g.dataset.k = MON.itens.join();
+    g.innerHTML = MON.itens.length ? MON.itens.map(k => `<div class="mt" data-k="${k}"><div class="ml">${MON_ITENS[k].n}</div><div class="mv">--</div><div class="ms"></div></div>`).join("")
+      : `<div class="mt"><div class="ms">Nada escolhido. Toque em ⚙️.</div></div>`;
+    monLayout();
+  }
+  MON.itens.forEach(k => {
+    const el = g.querySelector(`[data-k="${k}"]`); if (!el) return;
+    let r = null; try { r = s || k === "hora" || k === "musica" ? MON_ITENS[k].f(s) : null; } catch (e) {}
+    const mv = el.querySelector(".mv");
+    if (!r) { mv.className = "mv"; mv.innerHTML = "--"; mv.style.color = "#3a4152"; el.querySelector(".ms").textContent = k === "fps" && !FPS_ON ? "medidor desligado" : "sem dados"; return; }
+    if (r.txt != null) { mv.className = "mv txt"; mv.textContent = r.txt; }
+    else { mv.className = "mv"; mv.innerHTML = esc(String(r.v)) + (r.u ? `<small>${r.u}</small>` : ""); }
+    mv.style.color = r.cor || "";
+    el.querySelector(".ms").textContent = r.sub || "";
+  });
+}
+function monAcordar() {
+  const m = $("#mon"); m.classList.remove("calmo"); clearTimeout(monCalmo);
+  monCalmo = setTimeout(() => { if (!$("#mon-med").classList.contains("show")) m.classList.add("calmo"); }, 4000);
+}
+function abrirMonitor(auto) {
+  monAberto = true; monAuto = !!auto;
+  $("#mon").classList.add("show"); $("#mon-g").dataset.k = ""; monRender(); monAcordar();
+  if (!auto) { try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} }
+}
+function fecharMonitor() {
+  monAberto = false; monAuto = false;
+  $("#mon").classList.remove("show", "editando"); $("#mon-med").classList.remove("show");
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+function monEditor() {
+  const lista = MON.itens.concat(Object.keys(MON_ITENS).filter(k => !MON.itens.includes(k)));
+  $("#mon-lista").innerHTML = lista.map(k => { const on = MON.itens.includes(k), i = MON.itens.indexOf(k);
+    return `<div class="mi ${on ? "" : "off"}" data-k="${k}">
+      <button class="switch sm ${on ? "on" : ""}" data-a="t" aria-label="Mostrar ${MON_ITENS[k].n}"><i></i></button>
+      <div class="n">${MON_ITENS[k].n}<small>${MON_ITENS[k].d}</small></div>
+      <button class="o" data-a="up" aria-label="Subir" ${!on || i === 0 ? "disabled" : ""}>↑</button>
+      <button class="o" data-a="dn" aria-label="Descer" ${!on || i === MON.itens.length - 1 ? "disabled" : ""}>↓</button></div>`; }).join("");
+  sw($("#mon-auto"), MON.auto);
+}
+$("#mon-lista").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const k = b.closest(".mi").dataset.k, i = MON.itens.indexOf(k); buzz();
+  if (b.dataset.a === "t") { if (i >= 0) MON.itens.splice(i, 1); else MON.itens.push(k); }
+  else { const j = b.dataset.a === "up" ? i - 1 : i + 1; [MON.itens[i], MON.itens[j]] = [MON.itens[j], MON.itens[i]]; }
+  salvarMON(); monEditor(); monRender();
+};
+$("#mon-auto").onclick = () => { buzz(); MON.auto = !MON.auto; salvarMON(); sw($("#mon-auto"), MON.auto); if (MON.auto && !FPS_ON) toast("Ligue também o medidor de FPS em ⚙️ Ajustes"); };
+$("#mon-abrir").onclick = () => { buzz(); abrirMonitor(false); };
+$("#mon-x").onclick = e => { e.stopPropagation(); buzz(); if (monAuto) monFechadoNoJogo = true; fecharMonitor(); };
+$("#mon-ed").onclick = e => { e.stopPropagation(); buzz(); monEditor(); $("#mon-med").classList.add("show"); $("#mon").classList.remove("calmo"); $("#mon").classList.add("editando"); };
+$("#mon-ok").onclick = e => { e.stopPropagation(); buzz(); $("#mon-med").classList.remove("show"); $("#mon").classList.remove("editando"); monRender(); monAcordar(); };
+$("#mon").addEventListener("click", e => { if (!e.target.closest(".med")) monAcordar(); });
+addEventListener("resize", () => { if (monAberto) monLayout(); });
+// abrir/fechar sozinho com o jogo (quando o medidor de FPS vê um jogo)
+function monJogo(s) {
+  const jogando = !!(s && s.fps && s.fps.estado === "ok" && s.fps.fps);
+  if (jogando) {
+    monSemJogo = 0;
+    if (MON.auto && !monAberto && !monFechadoNoJogo) abrirMonitor(true);
+  } else if (++monSemJogo >= 15) {   // ~30 s sem jogo
+    monFechadoNoJogo = false;
+    if (monAberto && monAuto) fecharMonitor();
+  }
+}
+setInterval(() => { if (monAberto) monRender(); }, 2000);
+
+/* ---------- segurança: aparelhos e PIN ---------- */
+let SEG = {}, pinRes = null, pinTxt = "", pinMax = 8;
+function pedirPin(titulo, texto) {
+  if (pinRes) pinRes(null);
+  return new Promise(res => {
+    pinRes = res; pinTxt = "";
+    $("#pin-t").textContent = titulo; $("#pin-p").textContent = texto || ""; $("#pin-err").textContent = "";
+    pinDots(); $("#pinm").classList.add("show");
+  });
+}
+function pinDots() { $("#pin-dots").innerHTML = Array.from({length: Math.max(4, pinTxt.length)}, (_, i) => `<i class="${i < pinTxt.length ? "f" : ""}"></i>`).join(""); }
+function pinFechar() { $("#pinm").classList.remove("show"); }
+function pinErro(t) { $("#pinm").classList.add("show"); $("#pin-err").textContent = t; pinTxt = ""; pinDots(); navigator.vibrate?.([40, 60, 40]); }
+let pinPendente = null;
+async function pinPerguntar(erro) {
+  const pr = pedirPin("Digite o PIN", "Esta ação precisa do PIN do PainelM.");
+  if (erro) { $("#pin-err").textContent = erro; navigator.vibrate?.([40, 60, 40]); }
+  const p = await pr;
+  if (p) send({a: "pin", pin: p, depois: pinPendente});
+  else { if (pinPendente && pinPendente.a === "controle") H.controle({ativo: false}); pinPendente = null; pinFechar(); }
+}
+$("#pin-pad").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; buzz();
+  if (b.dataset.x === "cancel") { pinFechar(); const r = pinRes; pinRes = null; r && r(null); return; }
+  if (b.dataset.x === "del") pinTxt = pinTxt.slice(0, -1);
+  else if (pinTxt.length < pinMax) pinTxt += b.textContent;
+  $("#pin-err").textContent = ""; pinDots();
+};
+$("#pin-ok").onclick = () => {
+  if (pinTxt.length < 4) { $("#pin-err").textContent = "O PIN tem pelo menos 4 números"; return; }
+  const r = pinRes, v = pinTxt; pinRes = null;
+  $("#pin-err").textContent = "Conferindo…";
+  r && r(v);
+};
+function renderSeg() {
+  $("#aj-este").textContent = SEG.nome ? `Este aparelho: ${SEG.nome}` : SEG.este === "pc" ? "Este é o próprio PC" : "Este aparelho";
+  $("#aj-este-d").textContent = SEG.este === "pc" ? "No PC tudo funciona sem PIN."
+    : SEG.tipo === "temporario" ? `Acesso só desta vez: acaba ${SEG.expira ? "às " + new Date(SEG.expira * 1000).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : "em breve"} ou quando o PainelM desligar.`
+    : "Acesso fixo: entra sozinho sempre que abrir.";
+  $("#aj-pin-st").textContent = SEG.pin ? "✓ Ligado. Desligar/reiniciar o PC, fechar programas, apagar arquivos, controle do mouse e macro pedem o PIN (vale 5 minutos)."
+    : "Desligado. Para criar, use o PC: ícone perto do relógio → Aparelhos e segurança.";
+  $("#aj-pin-st").style.color = SEG.pin ? "var(--gr)" : "";
+}
+
+/* ---------- macro de clique ---------- */
+let MAC = {};
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function renderMacro(m) {
+  MAC = m;
+  sw($("#aj-mac"), m.liberado);
+  $("#aj-mac-st").textContent = m.liberado ? `✓ Liberado por mais ${mmss(m.liberado_seg)}.` : "Libera o macro (página Controle) por 30 minutos.";
+  $("#aj-mac-st").style.color = m.liberado ? "var(--gr)" : "";
+  const go = $("#mac-go"), st = $("#mac-st");
+  go.disabled = !m.liberado && !m.rodando;
+  go.classList.toggle("run", !!m.rodando);
+  $("#mac-lb").textContent = m.rodando ? "■ Parar" : "Segure 2 segundos para ligar";
+  $("#mac-n").value = m.max ? `${m.cliques || 0} / ${m.max}` : (m.cliques || 0);
+  st.textContent = m.rodando ? `● Clicando ${m.cps}×/s (${m.botao === "r" ? "direito" : "esquerdo"})${m.max ? ` · faltam ${m.max - (m.cliques || 0)} cliques` : m.resta < 1e5 ? ` · para em ${mmss(m.resta)}` : ""}`
+    : !m.liberado ? (m.motivo ? `Parou: ${m.motivo}. ` : "") + "Bloqueado. Para usar, ligue \"Permitir macro de clique\" em ⚙️ Ajustes."
+    : (m.motivo ? `Parou: ${m.motivo}. ` : "") + `Liberado por ${mmss(m.liberado_seg)}. Deixe o mouse do PC em cima de onde quer clicar.`;
+  st.style.color = m.rodando ? "var(--rd)" : m.liberado ? "var(--gr)" : "";
+  if (document.activeElement?.id !== "mac-add") $("#mac-bloq").innerHTML = (m.bloqueio || []).map(x => `<span>${esc(x)}<button data-x="${esc(x)}" aria-label="Tirar ${esc(x)}">✕</button></span>`).join("") || `<span class="hint">nenhum</span>`;
+}
+$("#mac-cps").onchange = () => { $("#mac-aviso").hidden = +$("#mac-cps").value < 50; };
+$("#aj-mac").onclick = () => { buzz(); send({a: "macro_liberar", ativo: !$("#aj-mac").classList.contains("on")}); };
+(() => {
+  const go = $("#mac-go"), fill = $("#mac-fill");
+  let t0 = 0, raf = 0;
+  const fim = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = "0"; if (!MAC.rodando) $("#mac-lb").textContent = "Segure 2 segundos para ligar"; };
+  const passo = () => {
+    if (!t0) return;
+    const p = Math.min(1, (Date.now() - t0) / 2000);
+    fill.style.width = p * 100 + "%";
+    if (p >= 1) { navigator.vibrate?.([30, 40, 30]); const lim = $("#mac-min").value; send({a: "macro_iniciar", cps: +$("#mac-cps").value, botao: $("#mac-bt").value, minutos: lim[0] === "q" ? 0 : +lim, cliques: lim[0] === "q" ? +lim.slice(1) : 0}); fim(); return; }
+    raf = requestAnimationFrame(passo);
+  };
+  go.addEventListener("pointerdown", e => {
+    if (go.disabled) return;
+    e.preventDefault();
+    if (MAC.rodando) { buzz(); send({a: "macro_parar"}); return; }
+    t0 = Date.now(); $("#mac-lb").textContent = "Continue segurando…"; raf = requestAnimationFrame(passo);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => go.addEventListener(ev, fim));
+  go.addEventListener("contextmenu", e => e.preventDefault());
+})();
+$("#mac-bloq").onclick = e => { const b = e.target.closest("button[data-x]"); if (!b) return; buzz(); send({a: "macro_bloqueio", lista: (MAC.bloqueio || []).filter(x => x !== b.dataset.x)}); };
+$("#mac-add").onclick = () => {
+  buzz();
+  const n = prompt("Nome do programa (como aparece no Gerenciador de Tarefas, ex.: VALORANT.exe):", "");
+  if (n && n.trim()) send({a: "macro_bloqueio", lista: (MAC.bloqueio || []).concat([n.trim()])});
+};
+
+/* ---------- registro de bordo ---------- */
+function renderBordo(m) {
+  if (m.amostras != null) $("#bd-st").textContent = `gravando · ${Math.round(m.amostras * 2 / 60)} de 30 min`;
+  const l = m.lista || [];
+  $("#bd-lista").innerHTML = l.length ? l.slice(0, 12).map(r => `<button class="bdi" data-nome="${esc(r.nome)}">
+      <span class="w">${/salvo por você/.test(r.motivo) ? "💾" : /temperatura/.test(r.motivo) ? "🌡️" : /reiniciou|desligou/.test(r.motivo) ? "⚡" : "⚠️"}</span>
+      <span class="n"><b>${esc(r.motivo)}</b><small>${esc(r.quando)} · toque para ver o gráfico</small></span></button>`).join("")
+    : `<div class="hint">Nenhum problema registrado até agora. 👍</div>`;
+}
+function abrirBordo(nome) {
+  $("#bdv-t").textContent = "Carregando…"; $("#bdv-s").textContent = ""; $("#bdv-res").innerHTML = ""; $("#bdv-g1").innerHTML = ""; $("#bdv-g2").innerHTML = "";
+  $("#bdv-dl").href = `/bordo?nome=${encodeURIComponent(nome)}&k=${encodeURIComponent(token)}`;
+  $("#bdv").classList.add("show"); send({a: "bordo_dados", nome});
+}
+function linhas(svg, pts, series, max) {
+  const W = 400, H = 200, n = pts.length;
+  if (!n) { svg.innerHTML = ""; return; }
+  const x = i => n === 1 ? W / 2 : i / (n - 1) * (W - 8) + 4, y = v => H - 6 - Math.min(1, v / max) * (H - 18);
+  let g = "";
+  for (let v = 0; v <= max; v += max / 4) g += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#2a3142" stroke-width="1"/><text x="4" y="${y(v) - 3}" fill="#6b7487" font-size="11">${Math.round(v)}</text>`;
+  for (const [k, cor] of series) {
+    let d = "", pen = false;
+    pts.forEach((p, i) => { const v = p[k]; if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; });
+    if (d) g += `<path d="${d}" fill="none" stroke="${cor}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  }
+  g += `<line x1="${W - 4}" x2="${W - 4}" y1="0" y2="${H}" stroke="#ef4444" stroke-dasharray="4 4"/>`;
+  g += `<text x="6" y="${H - 8}" fill="#6b7487" font-size="11">${esc(pts[0].h || "")}</text><text x="${W - 8}" y="${H - 8}" fill="#fca5a5" font-size="11" text-anchor="end">${esc(pts[n - 1].h || "")}</text>`;
+  svg.innerHTML = g;
+}
+function desenharBordo(m) {
+  const pts = m.pts || [], nome = m.nome || "";
+  const mt = nome.match(/^(\d{4})-(\d\d)-(\d\d) (\d\d)-(\d\d)-\d\d (.*)\.csv$/);
+  $("#bdv-t").textContent = mt ? mt[6] : nome; $("#bdv-s").textContent = mt ? `${mt[3]}/${mt[2]}/${mt[1]} às ${mt[4]}:${mt[5]} · ${pts.length} pontos` : "";
+  const mx = k => { const v = pts.map(p => p[k]).filter(v => v != null); return v.length ? Math.max(...v) : null; };
+  const ult = k => { for (let i = pts.length - 1; i >= 0; i--) if (pts[i][k] != null) return pts[i][k]; return null; };
+  const cel = (t, v, u) => v == null ? "" : `<div>${t}<b>${Math.round(v)}${u}</b></div>`;
+  $("#bdv-res").innerHTML = cel("GPU máx.", mx("gpu_temp"), "°C") + cel("Hotspot máx.", mx("hotspot"), "°C") + cel("CPU máx.", mx("cpu_temp"), "°C")
+    + cel("GPU W máx.", mx("watts"), " W") + cel("GPU no final", ult("gpu_temp"), "°C") + cel("FPS no final", ult("fps"), "");
+  const tmax = Math.max(100, Math.ceil(((mx("hotspot") || mx("gpu_temp") || 80) + 5) / 20) * 20);
+  linhas($("#bdv-g1"), pts, [["gpu_temp", "#f59e0b"], ["hotspot", "#ef4444"], ["cpu_temp", "#22d3ee"], ["mem_temp", "#a78bfa"]], tmax);
+  const umax = Math.max(100, Math.ceil(Math.max(mx("watts") || 0, mx("fps") || 0) / 50) * 50);
+  linhas($("#bdv-g2"), pts, [["gpu", "#f59e0b"], ["cpu", "#22d3ee"], ["watts", "#4ade80"], ["fps", "#e879f9"]], umax);
+}
+$("#bd-lista").onclick = e => { const b = e.target.closest(".bdi"); if (b) { buzz(); abrirBordo(b.dataset.nome); } };
+$("#bd-salvar").onclick = () => { buzz(); send({a: "bordo_salvar"}); };
+$("#bdv-x").onclick = () => $("#bdv").classList.remove("show");
+$("#alerta-x").onclick = () => $("#alerta-g").classList.remove("show");
+$("#alerta-ver").onclick = () => { $("#alerta-g").classList.remove("show"); abrirBordo($("#alerta-g").dataset.nome); };
+setInterval(() => { if ((pages[curPage()] || {}).dataset?.name === "Hardware" && ws && ws.readyState === 1 && !document.hidden) send({a: "bordo_lista"}); }, 30000);
+
+/* ---------- atualizações pelo GitHub ---------- */
+let UP = {}, upAvisado = null;
+function renderUp(m) {
+  UP = m;
+  $("#up-ver").textContent = "instalada: " + (m.atual || VERSAO_PAGINA);
+  const go = $("#up-go"), t = $("#up-t"), d = $("#up-d"), n = $("#up-notas");
+  if (m.instalando) { t.textContent = "Baixando a versão nova…"; d.textContent = "O PainelM vai desligar, trocar os arquivos e ligar de novo sozinho. O celular reconecta em seguida."; go.disabled = true; go.textContent = "…"; t.style.color = "var(--cy)"; n.hidden = true; return; }
+  go.disabled = false;
+  if (m.disponivel) {
+    t.textContent = `⬆️ Versão ${m.versao} disponível`; t.style.color = "var(--gr)";
+    d.textContent = "Suas configurações, atalhos e aparelhos ficam. Leva menos de um minuto.";
+    go.textContent = "Atualizar"; go.classList.add("pri");
+    n.hidden = !m.notas; n.textContent = m.notas ? "Novidades:\n" + m.notas : "";
+    if (upAvisado !== m.versao) { upAvisado = m.versao; toast(`⬆️ PainelM ${m.versao} disponível. Veja em ⚙️ Ajustes.`); }
+  } else {
+    t.style.color = m.erro ? "var(--am)" : "";
+    t.textContent = m.erro ? `⚠ ${m.erro[0].toUpperCase() + m.erro.slice(1)}` : m.verificado ? "✓ Você está na versão mais nova" : "Ainda não procurei";
+    d.textContent = m.verificado ? `Procurado às ${new Date(m.verificado * 1000).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})} em github.com/${m.repo}.` : "O PainelM procura versões novas no GitHub a cada 6 horas.";
+    go.textContent = "Procurar"; go.classList.remove("pri"); n.hidden = true;
+  }
+}
+$("#up-go").onclick = async () => {
+  buzz();
+  if (UP.disponivel) { if (await confirmar(`Atualizar para a versão ${UP.versao}?`, "O PainelM desliga por alguns segundos, troca os arquivos e liga de novo sozinho.")) send({a: "atualizar_agora"}); }
+  else { $("#up-t").textContent = "Procurando…"; send({a: "atualizar_buscar"}); }
+};
+tick();
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+aiohttp>=3.9
+psutil>=5.9
+qrcode>=7.4
+pycaw>=20240316; sys_platform == "win32"
+comtypes>=1.2; sys_platform == "win32"
+winrt-runtime>=2.0; sys_platform == "win32"
+winrt-Windows.Foundation>=2.0; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=2.0; sys_platform == "win32"
+winrt-Windows.Media.Control>=2.0; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=2.0; sys_platform == "win32"
+pystray>=0.19; sys_platform == "win32"
+Pillow>=10

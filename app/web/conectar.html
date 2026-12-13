@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PainelM · Conectar um celular</title>
+<link rel="icon" href="/assets/favicon.png">
+<style>
+:root{--bg:#0a0c11;--card:#131722;--line:#232a3b;--tx:#e8ecf3;--mut:#8a94a8;--cy:#4cc9f0;--pu:#a78bfa;--gr:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#1a2440 0,transparent 60%),var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:24px}
+.wrap{width:min(980px,100%)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+header img{width:52px;height:52px}
+h1{font-size:26px;margin:0;font-weight:650}
+.brand{font-size:13px;color:var(--mut)}
+.beta{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;color:#1a1300;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:3px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.step{display:flex;gap:14px;margin-bottom:20px}
+.n{flex:none;width:32px;height:32px;border-radius:50%;background:#1d2a44;color:var(--cy);display:grid;place-items:center;font-weight:700}
+.step p{margin:4px 0 8px;color:var(--mut);line-height:1.45}
+.step b{color:var(--tx)}
+.url{font-size:28px;font-weight:700;letter-spacing:.01em;background:#0e121b;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:inline-block;font-variant-numeric:tabular-nums}
+.code{font-size:64px;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--cy),var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.exp{font-size:12px;color:var(--mut)}
+.qr{background:#fff;border-radius:16px;padding:10px;display:inline-block}
+.qr img{width:220px;height:220px;display:block}
+.ok{display:none;margin-top:14px;background:#123322;border:1px solid #1f6b41;color:#bff5d3;border-radius:12px;padding:10px 14px}
+.ok.show{display:block}
+small,.foot{color:var(--mut)}
+.foot{text-align:center;font-size:12px;margin-top:18px}
+h2{font-size:15px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/assets/logo.svg" alt="">
+    <div><h1>Conectar um celular <span class="beta">BETA</span></h1><div class="brand">PainelM {{VERSAO}}</div></div>
+  </header>
+  <div class="grid">
+    <section class="card" aria-label="Passo a passo">
+      <div class="step"><div class="n">1</div><div><b>Deixe o celular no mesmo Wi-Fi da sua casa.</b><p>O PC pode estar no cabo, sem problema.</p></div></div>
+      <div class="step"><div class="n">2</div><div><b>No navegador do celular (Chrome), digite:</b><p></p><div class="url" id="url">{{URL}}</div></div></div>
+      <div class="step"><div class="n">3</div><div><b>Digite este código no celular:</b><p></p>
+        <div class="code" id="code" aria-live="polite">{{CODIGO}}</div>
+        <div class="exp">O código vale uma vez e muda a cada 15 minutos. Esta página atualiza sozinha.</div>
+        <div class="ok" id="ok" role="status">✓ Celular conectado! Pode fechar esta página.</div></div></div>
+      <div class="step"><div class="n">4</div><div><b>Na janela que vai aparecer aqui no PC, escolha "Permitir sempre" ou "Só desta vez".</b><p>É a sua confirmação de que foi você. Se aparecer sem você ter feito nada, clique em "Não permitir".</p></div></div>
+    </section>
+    <section class="card" style="text-align:center">
+      <h2>Seu celular lê QR code?</h2>
+      <p><small>Então é só apontar a câmera (pula os passos 2 e 3).</small></p>
+      <div class="qr"><img id="qr" src="/api/qr.svg" alt="QR code para conectar" width="220" height="220"></div>
+      <p><small>O QR vale uma vez só e você ainda precisa permitir aqui no PC.</small></p>
+    </section>
+  </div>
+  <div class="foot">PainelM · criado por Mafar</div>
+</div>
+<script>
+let antes = null, linkAntes = null;
+async function atualiza(){
+  try{
+    const r = await (await fetch("/api/codigo", {cache:"no-store"})).json();
+    if (!r.codigo) return;
+    document.getElementById("code").textContent = r.codigo.slice(0,3) + " " + r.codigo.slice(3);
+    document.getElementById("url").textContent = r.url;
+    if (linkAntes !== null && r.link !== linkAntes) document.getElementById("qr").src = "/api/qr.svg?t=" + Date.now();  // chave mudou: QR novo
+    linkAntes = r.link;
+    if (antes !== null && r.celulares > antes) document.getElementById("ok").classList.add("show");
+    antes = r.celulares;
+  }catch(e){}
+}
+atualiza(); setInterval(atualiza, 3000);
+</script>
+</body>
+</html>

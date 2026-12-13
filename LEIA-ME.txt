@@ -1,0 +1,21 @@
+PainelM 1.3 BETA · criado por Mafar
+====================================
+
+Seu celular Android vira um painel e controle do PC.
+
+COMEÇAR (3 passos)
+1. Deixe esta pasta num lugar fixo (ex.: D:\PainelM).
+2. Dê dois cliques em  "Instalar PainelM"  e responda o que ele perguntar.
+3. No celular, abra o Chrome, digite o endereço que aparecer no PC e o código de 6 números.
+
+O que é cada arquivo:
+  Instalar PainelM ........... instala tudo (só precisa uma vez)
+  Abrir PainelM .............. liga o PainelM (também tem o atalho na área de trabalho)
+  Desligar PainelM ........... desliga
+  Atualizar PainelM .......... instala uma versão nova (baixe o PainelM.zip e clique aqui)
+  Ativar medidor de FPS ...... opcional, para ver o FPS dos jogos
+  Atalhos (fácil) ............ ícone do PainelM perto do relógio > Criar e editar atalhos
+  Guia do PainelM ............ o manual completo, com imagens (abra este!)
+  app ........................ os arquivos do programa (não precisa mexer)
+
+Dúvidas? Abra o "Guia do PainelM" > Problemas comuns.
